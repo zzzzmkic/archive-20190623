@@ -20,9 +20,9 @@ renderUser();
 var replies=['嗯，我也在想这个。','你也失眠吗？','别问太多，知道太多不好。','06:00的时候别出门。','我见过那群藏羚羊。','红色不是警告，是守护。','你翻到第25页了吗？','有些事搜百度能查到，有些不能。','我奶奶说转经筒停了时间就停了。','别发了，我怕。'];
 function hash(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h}
 document.addEventListener('click',function(e){
- var av=e.target.closest('.av,.nm'); if(!av)return;
+ var av=e.target.closest('.av,.hd b'); if(!av)return;
  var post=av.closest('.post'); if(!post)return;
- var name=(post.querySelector('.nm')||{}).textContent||'用户';
+ var name=(post.querySelector('.hd b')||{}).textContent||'用户';
  var key='dm_'+name; var st=JSON.parse(localStorage.getItem(key)||'{"followed":false,"back":false,"sent":0,"msgs":[]}');
  var limit=st.back?3:1;
  var box=document.createElement('div');box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center';
