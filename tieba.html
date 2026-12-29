@@ -14,4 +14,9 @@ function renderMyPosts(){var u=localStorage.getItem('tieba_user');var list=JSON.
 document.getElementById('regBtn').onclick=doRegister;document.getElementById('logBtn').onclick=doLogin;document.getElementById('cancelBtn').onclick=hideLogin;
 document.getElementById('sendPost').onclick=function(){var u=localStorage.getItem('tieba_user');if(!u){showLogin();return}var t=document.getElementById('pt').value.trim(),b=document.getElementById('pb').value.trim();if(!t||!b){alert('标题和内容都要写');return}var list=JSON.parse(localStorage.getItem('tieba_my_posts_'+u)||'[]');list.unshift({t:t,b:b});localStorage.setItem('tieba_my_posts_'+u,JSON.stringify(list));renderMyPosts();alert('发表成功，只有你自己能看见')};
 renderUser();
-</script></body></html>
+</script>
+<script>
+function openAuth(mode){var b=document.getElementById('loginBox');if(b)b.style.display='block';var t=document.getElementById('loginTitle');if(t)t.textContent=(mode==='login'?'登录贴吧':'注册贴吧');var r=document.getElementById('regBtn');if(r)r.style.display=(mode==='register'?'':'none');var l=document.getElementById('logBtn');if(l)l.style.display=(mode==='login'?'':'none')}
+document.addEventListener('click',function(e){var t=e.target.textContent.trim();if(t==='登录'&&e.target.tagName==='A'){e.preventDefault();openAuth('login')}if(t==='注册'&&e.target.tagName==='A'){e.preventDefault();openAuth('register')}});
+</script>
+</body></html>
