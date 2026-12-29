@@ -62,4 +62,9 @@ document.addEventListener('click',function(e){
  }
 });
 </script>
+
+<script>
+function openAuth(mode){var b=document.getElementById('loginBox');b.style.display='block';document.getElementById('loginTitle').textContent=(mode==='login'?'登录贴吧':'注册贴吧');document.getElementById('regBtn').style.display=(mode==='register'?'':'none');document.getElementById('logBtn').style.display=(mode==='login'?'':'none')}
+document.addEventListener('click',function(e){var t=e.target.textContent.trim();if(t==='登录'&&e.target.tagName==='A'){e.preventDefault();openAuth('login')}if(t==='注册'&&e.target.tagName==='A'){e.preventDefault();openAuth('register')}});
+</script>
 </body></html>
