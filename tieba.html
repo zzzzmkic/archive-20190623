@@ -40,4 +40,18 @@ document.addEventListener('click',function(e){
 });
 })();
 </script>
+
+<script>
+document.addEventListener('click',function(e){
+ var user=localStorage.getItem('tieba_user');
+ if(user && e.target.textContent.trim()===user){
+  var box=document.createElement('div');box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center';
+  box.innerHTML='<div style="background:#fff;width:90%;max-width:460px;padding:24px;border-radius:12px"><button id="uback">← 返回</button><h3>我的空间</h3><img id="uav" src="'+(localStorage.getItem('myavatar')||'https://api.dicebear.com/7.x/lorelei/svg?seed='+user)+'" style="width:80px;height:80px;border-radius:50%"><p><input id="uname" value="'+(localStorage.getItem('myname')||user)+'" placeholder="昵称"></p><p><input id="uavatar" placeholder="头像图片链接"></p><button id="usave">保存头像昵称</button><hr><p><input id="utitle" placeholder="帖子标题"></p><p><textarea id="ubody" placeholder="帖子内容" style="width:100%"></textarea></p><button id="upost">发帖子（只有自己能看见）</button></div>';
+  document.body.appendChild(box);
+  box.querySelector('#uback').onclick=function(){box.remove()};
+  box.querySelector('#usave').onclick=function(){localStorage.setItem('myname',box.querySelector('#uname').value);if(box.querySelector('#uavatar').value)localStorage.setItem('myavatar',box.querySelector('#uavatar').value);alert('已保存');box.remove()};
+  box.querySelector('#upost').onclick=function(){var posts=JSON.parse(localStorage.getItem('myposts')||'[]');posts.push({t:box.querySelector('#utitle').value,b:box.querySelector('#ubody').value});localStorage.setItem('myposts',JSON.stringify(posts));alert('发表成功，只有你自己能看见');box.remove()};
+ }
+});
+</script>
 </body></html>
