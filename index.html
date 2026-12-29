@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>2027年寒假少年读书活动公告 - 市图书馆</title>
+<!-- 2019年改版 信息技术部 -->
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: "SimSun", "宋体", serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #000;
+    background: #fff;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  a { color: #000; }
+  a:hover { color: #000; text-decoration: underline; }
+  button, input { font-family: "SimSun", "宋体", serif; color: #000; background: #fff; }
+  :focus-visible { outline: 1px dotted #000; outline-offset: 2px; }
+  .u { text-decoration: underline; }
+  .nu { text-decoration: none; }
+
+  .page { width: 980px; max-width: 100%; margin: 0 auto; padding: 0 10px; }
+
+  /* 顶部小字 */
+  .topbar { font-size: 12px; border-bottom: 1px solid #000; padding: 5px 2px 4px; }
+  .topbar .r { float: right; }
+  .topbar a { padding: 2px 1px; }
+  .clear { clear: both; }
+
+  /* 站名 + 检索，两边对不齐是常态 */
+  .head { padding: 22px 0 10px 6px; overflow: hidden; }
+  .logo { float: left; }
+  .logo-name { font-size: 38px; font-weight: bold; letter-spacing: 6px; line-height: 1.1; }
+  .logo-en { font-size: 11px; letter-spacing: 3px; margin: 3px 0 0 4px; font-family: Arial, sans-serif; }
+  .logo-sub { font-size: 12px; margin: 7px 0 0 4px; }
+  .searcharea { float: right; margin-top: 26px; margin-right: 14px; text-align: right; }
+  .searchbox { border: 1px solid #000; display: inline-flex; background: #fff; }
+  .searchbox input {
+    border: 0; padding: 0 6px; width: 196px; height: 26px; font-size: 13px;
+    color: #000; background: #fff; outline: none;
+  }
+  input::placeholder { color: #000; opacity: 1; font-size: 12px; }
+  .searchbox button {
+    border: 0; border-left: 1px solid #000; background: #fff; color: #000;
+    padding: 0 14px; height: 26px; font-size: 13px; cursor: pointer; text-decoration: underline;
+  }
+  .search-hint { font-size: 12px; margin-top: 5px; }
+  .search-hint a { margin-left: 9px; }
+
+  /* 导航：就是一行字加竖线，宽窄不一 */
+  nav.main { border-top: 1px solid #000; border-bottom: 3px double #000; padding: 7px 4px 6px; font-size: 15px; }
+  nav.main a { padding: 3px 2px; display: inline-block; }
+  nav.main .sep { margin: 0 7px; font-size: 12px; }
+  nav.main a.active { font-weight: bold; text-decoration: none; }
+  nav.main a.big { font-size: 16px; }
+  nav.main a.small { font-size: 14px; }
+
+  /* 滚动通知，内容早就过期了，没人删 */
+  .notice { font-size: 12.5px; padding: 6px 2px 2px; }
+  .notice b { font-size: 13px; }
+  marquee { width: 82%; vertical-align: middle; }
+
+  .crumb { font-size: 12.5px; padding: 14px 2px 0; }
+  .crumb a { text-decoration: none; }
+  .crumb a:hover { text-decoration: underline; }
+
+  /* 正文 + 右栏，右栏往下错开一截 */
+  .layout { overflow: hidden; padding-bottom: 10px; }
+  article { float: left; width: 71%; padding: 8px 26px 10px 4px; }
+  aside { float: right; width: 238px; margin-top: 53px; }
+
+  article h1 { font-size: 24px; text-align: center; margin: 16px 0 10px; line-height: 1.45; font-weight: bold; }
+  .meta { text-align: center; font-size: 12.5px; border-bottom: 1px dashed #000; padding-bottom: 11px; margin-bottom: 19px; }
+  .meta .m1 { margin-right: 26px; }
+  .meta .m2 { margin-right: 9px; font-size: 13px; }
+  .meta .m3 { font-size: 12px; }
+  article p { margin: 0 0 13px; text-indent: 2em; text-align: justify; font-size: 15px; line-height: 1.85; }
+  article p.plain { text-indent: 0; text-align: left; }
+  article p.tight { line-height: 1.65; font-size: 14.5px; margin-bottom: 9px; }
+  article h2 { font-size: 16px; margin: 26px 0 9px; font-weight: bold; }
+  article h2 .arr { font-size: 13px; font-weight: normal; }
+  article ul { margin: 0 0 14px; padding-left: 3.2em; font-size: 15px; line-height: 1.8; }
+  article li { margin-bottom: 4px; }
+  .deadline { font-weight: bold; text-decoration: underline; }
+  .sign { text-align: right; font-size: 15px; line-height: 1.9; margin: 22px 8px 0 0; }
+
+  /* 老式表格：全框线，列宽随手定的 */
+  table.old { border-collapse: collapse; border: 1px solid #000; margin: 4px 0 15px 12px; width: 94%; }
+  table.old th, table.old td {
+    border: 1px solid #000; padding: 6px 9px; text-align: left; vertical-align: top;
+    background: #fff; color: #000; font-weight: normal;
+  }
+  table.old th { font-weight: bold; font-size: 14px; white-space: nowrap; }
+  table.old td { font-size: 14.5px; }
+  table.old tr.r2 td { font-size: 14px; padding: 8px 9px; }
+  table.old tr.r3 td { font-size: 15px; }
+  table.old tr.r4 td { padding: 5px 9px 7px; }
+  td.fill { letter-spacing: 2px; font-size: 13px; }
+
+  .attach { margin: 30px 0 4px 2px; border-top: 1px solid #000; padding-top: 13px; }
+  .attach-title { font-weight: bold; font-size: 15px; margin-bottom: 9px; }
+  .attach table.old { width: 83%; margin-left: 34px; }
+  .attach p.note { font-size: 12.5px; text-indent: 0; text-align: left; line-height: 1.7; margin: 2px 0 0 6px; }
+
+  .share-row { text-align: right; font-size: 12.5px; margin-top: 18px; }
+  .share-row button {
+    background: #fff; border: 0; color: #000; padding: 4px 5px; cursor: pointer;
+    font-size: 12.5px; text-decoration: underline;
+  }
+  .prevnext { border-top: 1px dashed #000; margin-top: 15px; padding-top: 11px; font-size: 13.5px; line-height: 2; }
+  .prevnext a { text-decoration: none; }
+  .prevnext a:hover { text-decoration: underline; }
+
+  /* 右栏小框子，边框样式各写各的 */
+  aside .box { border: 1px solid #000; margin-bottom: 21px; background: #fff; }
+  aside .box.dashed { border-style: dashed; margin-bottom: 13px; }
+  aside .box.double { border: 3px double #000; }
+  aside .box h3 {
+    margin: 0; font-size: 14.5px; font-weight: bold; border-bottom: 1px solid #000;
+    padding: 6px 9px 5px; background: #fff;
+  }
+  aside .box .inner { padding: 10px 10px 12px; font-size: 13.5px; line-height: 1.75; }
+  aside ul { list-style: none; margin: 0; padding: 0; }
+  aside li { padding: 5px 0 6px; border-bottom: 1px dotted #000; }
+  aside li:last-child { border-bottom: 0; }
+  aside .date { font-size: 12px; }
+  .hours .big { font-size: 20px; font-weight: bold; letter-spacing: 1px; margin: 2px 0 6px; font-family: Arial, sans-serif; }
+  .hours p { margin: 0 0 7px; }
+  .svc a { display: block; padding: 3px 0; }
+  .svc a:nth-child(2) { text-decoration: none; }
+  .svc a:nth-child(4) { font-size: 14px; }
+  .oldnote { font-size: 12.5px; line-height: 1.8; padding: 2px 4px 0 8px; margin-bottom: 26px; }
+
+  /* 页脚友情连结：一行一行挤着排，长短不一 */
+  footer.site { border-top: 3px double #000; margin-top: 26px; padding: 14px 4px 0; }
+  footer.site h4 { margin: 0 0 10px; font-size: 14.5px; font-weight: bold; }
+  .friendlinks { font-size: 13.5px; line-height: 2.15; margin-left: 18px; }
+  .friendlinks a { white-space: nowrap; }
+  .friendlinks a.nu { text-decoration: none; }
+  .friendlinks a:hover { text-decoration: underline; }
+  .friendlinks .sep { margin: 0 10px; font-size: 11px; }
+  .friendlinks a.flash { font-weight: bold; text-decoration: underline; outline: 1px solid #000; outline-offset: 3px; }
+  .copyright {
+    border-top: 1px solid #000; margin-top: 20px; padding: 15px 6px 30px;
+    font-size: 12.5px; text-align: center; line-height: 2.05;
+  }
+  .copyright .cnt { font-family: Arial, sans-serif; letter-spacing: 2px; border: 1px solid #000; padding: 1px 7px; }
+
+  .overlay {
+    position: fixed; inset: 0; background: transparent; display: none;
+    align-items: center; justify-content: center; padding: 18px; z-index: 50;
+  }
+  .overlay.open { display: flex; }
+  .dialog { background: #fff; width: 100%; max-width: 430px; border: 1px solid #000; padding: 18px 22px 16px; }
+  .dialog h3 { margin: 0 0 11px; font-size: 16px; border-bottom: 1px dashed #000; padding-bottom: 8px; }
+  .dialog p { margin: 0 0 10px; font-size: 14px; line-height: 1.75; }
+  .dialog .record { border: 1px dotted #000; padding: 9px 12px; font-size: 13.5px; margin: 12px 0; line-height: 2; }
+  .dialog .btns { text-align: center; margin-top: 15px; }
+  .dialog .btns button {
+    background: #fff; color: #000; border: 1px solid #000; padding: 4px 30px;
+    font-size: 14px; cursor: pointer;
+  }
+
+  .toast {
+    position: fixed; left: 50%;
+    bottom: calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transform: translateX(-50%);
+    background: #fff; color: #000; border: 1px solid #000; font-size: 13.5px;
+    padding: 8px 18px; opacity: 0; pointer-events: none;
+    transition: opacity .2s ease; z-index: 60; max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 860px) {
+    article { float: none; width: auto; padding-right: 4px; }
+    aside { float: none; width: auto; margin-top: 30px; }
+    .searcharea { float: none; text-align: left; margin: 16px 0 4px 4px; }
+    .logo { float: none; }
+    marquee { width: 68%; }
+    table.old { width: 100%; margin-left: 0; }
+    .attach table.old { width: 100%; margin-left: 0; }
+    .friendlinks { margin-left: 2px; }
+  }
+  @media (max-width: 520px) {
+    .logo-name { font-size: 30px; letter-spacing: 4px; }
+    article h1 { font-size: 20px; }
+    article p, article ul { font-size: 14.5px; }
+    table.old th, table.old td { padding: 6px 6px; font-size: 13.5px; }
+    table.old th { white-space: normal; }
+    .searchbox input { width: 150px; }
+    nav.main { font-size: 14px; }
+    nav.main .sep { margin: 0 4px; }
+    .topbar .r { float: none; display: block; margin-top: 3px; }
+  }
+  @media print {
+    .topbar, nav.main, aside, footer.site, .searcharea, .share-row, .notice { display: none; }
+    article { float: none; width: auto; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="topbar">
+    欢迎访问市图书馆网站！
+    <span class="r">
+      <a href="#" data-dead class="nu">设为首页</a> | <a href="#" data-dead>加入收藏</a> | <a href="#" data-dead class="nu">无障得浏览</a> | <a href="#" data-dead>读者登陆</a>
+    </span>
+    <div class="clear"></div>
+  </div>
+
+  <div class="head">
+    <div class="logo">
+      <div class="logo-name">市图书馆</div>
+      <div class="logo-en">CITY&nbsp;LIBRARY</div>
+      <div class="logo-sub">—— 读者至上 服务第一 ——</div>
+    </div>
+    <div class="searcharea">
+      <form class="searchbox" id="searchForm">
+        <input id="searchInput" type="search" placeholder="请输入检索词" aria-label="站内检索" autocomplete="off" />
+        <button type="submit">检&nbsp;索</button>
+      </form>
+      <div class="search-hint">馆藏书目 · 活动公告 · 站内链接<a href="#" data-dead class="nu">高级检索&gt;&gt;</a></div>
+    </div>
+    <div class="clear"></div>
+  </div>
+
+  <nav class="main" aria-label="主导航">
+    <a href="#" data-nav class="nu">网站首页</a><span class="sep">|</span><a href="#" data-nav class="big nu">馆藏查询</a><span class="sep">|</span><a href="#" data-nav>读者服务</a><span class="sep">|</span><a href="#" data-nav class="active">【活动预告】</a><span class="sep">|</span><a href="#" data-nav class="nu">少儿园地</a><span class="sep">|</span><a href="#" data-nav class="small">数字资源</a><span class="sep">|</span><a href="#" data-nav class="nu">关于本馆</a>
+  </nav>
+
+  <div class="notice">
+    <b>【通知】</b>
+    <marquee scrollamount="3">2019年暑期少儿阅览室空调检修，7月15日至7月19日暂停开放，给大家带来不便敬请谅解……&nbsp;&nbsp;&nbsp;读者证年检工作已经开始，请各位读者携带本人身份证件到一层服务台办理年检手续……</marquee>
+  </div>
+
+  <div class="crumb">您当前的位置：<a href="#" data-nav>首页</a> &gt;&gt; <a href="#" data-nav>活动预告</a> &gt; 正文</div>
+
+  <div class="layout">
+    <article>
+      <h1>2027年寒假少年读书活动公告</h1>
+      <div class="meta">
+        <span class="m1">发布日期：2026-12-22</span><span class="m2">来源：少儿部</span><span class="m3">浏览次数：1284</span>
+      </div>
+
+      <p>为丰富少年儿童寒假生活，培养良好的阅读习惯，市图书馆将于2027年寒假期间举办少年读书活动。本届活动以“读一本书，去一个远方”为主题，面向全市中小学生开放，现将有关事项公告如下。</p>
+
+      <h2><span class="arr">&gt;&gt;&gt;</span> 一、活动时间与地点</h2>
+      <p>活动时间为2027年1月16日至2月6日，每周六上午9:30—11:30，共四期。活动地点为市图书馆新馆二层少儿阅览室，参加者请提前15分钟到场签到。</p>
+
+      <h2>二、参加对象</h2>
+      <p class="tight">本市9至15周岁少年儿童，凭本人读者证报名参加。每期名额40人，额满为止；未办理读者证的，可由监护人陪同至一层服务台现场办理。</p>
+
+      <h2><span class="arr">&gt;&gt;&gt;</span> 三、活动安排</h2>
+      <table class="old" border="1" cellspacing="0" cellpadding="0">
+        <tr><th style="width:23%">日 期</th><th style="width:41%">活动内容</th><th>主讲 / 主持</th></tr>
+        <tr><td>1月16日（周六）</td><td>开幕式暨阅读分享会</td><td>少儿部工作人员</td></tr>
+        <tr class="r2"><td>1月23日（周六）</td><td>资料检索小课堂</td><td>参考咨询部</td></tr>
+        <tr class="r3"><td>1月30日（周六）</td><td>手工制作：我的旅行书签</td><td>少儿部工作人员</td></tr>
+        <tr class="r4"><td>2月6日（周六）</td><td>读书笔记交流暨闭幕颁奖</td><td>少儿部工作人员</td></tr>
+      </table>
+      <p>其中，1月23日的“资料检索小课堂”将演示如何使用公开数据库核对信息，包括日期与时刻的查证、记录条目的比对、馆藏编号的检索等基本方法。参加者需在活动期间独立完成一张阅读任务卡，任务卡样张见附件，正式任务卡于开幕式当天发放。</p>
+
+      <h2>四、报名方式</h2>
+      <ul>
+        <li>现场报名：市图书馆新馆二层少儿阅览室服务台，开放时间内均可办理；</li>
+        <li>电话报名：请于开放时间内致电少儿部服务台登记姓名与读者证号；</li>
+        <li>报名截止时间为<span class="deadline">2027年1月10日17:30</span>，逾期不再受理。</li>
+      </ul>
+
+      <h2><span class="arr">&gt;&gt;&gt;</span> 五、注意事项</h2>
+      <ul>
+        <li>活动期间请遵守阅览室秩序，手机请调至静音；</li>
+        <li>手工制作所需材料由本馆统一提供，参加者无需自带；</li>
+        <li>如遇极端天气活动顺延，通知将发布于本网站“活动预告”栏目，请留意查看；</li>
+        <li>本活动为公益活动，不收取任何费用。</li>
+      </ul>
+
+      <div class="sign">市图书馆少儿部<br />2026年12月22日</div>
+
+      <div class="attach">
+        <div class="attach-title">附件：阅读任务卡（样张）</div>
+        <table class="old" border="1" cellspacing="0" cellpadding="0">
+          <tr><th style="width:37%">项 目</th><th>填写内容</th></tr>
+          <tr><td>日期与时刻</td><td class="fill">＿＿＿＿＿＿＿＿</td></tr>
+          <tr class="r2"><td>出发与到达</td><td class="fill">＿＿＿＿＿＿＿＿</td></tr>
+          <tr><td>观察对象</td><td class="fill">＿＿＿＿＿＿＿＿</td></tr>
+          <tr class="r4"><td>书目编号</td><td class="fill">＿＿＿＿＿＿＿＿</td></tr>
+        </table>
+        <p class="note">注：样张仅供参考，正式任务卡的填写要求将于“资料检索小课堂”上统一说明。完成任务卡所需的参考资料，可通过本页下方友情连结自行查阅。</p>
+      </div>
+
+      <div class="share-row">
+        【<button type="button" id="printBtn">打印本页</button>】【<button type="button" id="topBtn">返回顶部</button>】【<button type="button" id="closeBtn">关闭窗口</button>】
+      </div>
+
+      <div class="prevnext">
+        上一篇：<a href="#" data-dead>市图书馆2027年元旦开馆时间调整通知</a><br />
+        下一篇：<a href="#" data-dead>“书香伴成长”亲子共读活动回顾</a>
+      </div>
+    </article>
+
+    <aside>
+      <div class="box hours">
+        <h3>【开馆时间】</h3>
+        <div class="inner">
+          <p class="big">9:00 — 17:30</p>
+          <p>周二至周日开放<br />周一闭馆（法定节假日除外）</p>
+          <p style="font-size:12.5px;margin:0">少儿阅览室位于新馆二层</p>
+        </div>
+      </div>
+
+      <div class="box dashed">
+        <h3>&gt;&gt; 近期活动</h3>
+        <div class="inner">
+          <ul>
+            <li>· <a href="#" data-dead class="nu">冬日故事会：绘本里的冬天</a> <span class="date">(2026-12-27)</span></li>
+            <li>· <a href="#" data-dead>成人读书会第42期报名开启</a> <span class="date">(2026-12-25)</span></li>
+            <li>· <a href="#" data-dead class="nu">地方文献展览：老照片里的城市</a> <span class="date">(2026-12-20)</span></li>
+            <li>· <a href="#" data-dead>读者证自助续借服务上线</a> <span class="date">(2026-12-15)</span></li>
+            <li>· <a href="#" data-dead class="nu">2019年“书香之夏”征文比赛获奖名单公布</a> <span class="date">(2019-09-02)</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="oldnote">
+        温馨提示：自2018年10月1日起，本馆自习室座位实行预约制，未预约的读者请勿占座。谢谢配合！！
+      </div>
+
+      <div class="box double svc">
+        <h3>读者服务</h3>
+        <div class="inner">
+          <a href="#" data-dead>&gt; 读者证办理指南</a>
+          <a href="#" data-dead>&gt; 借阅规则</a>
+          <a href="#" data-dead>&gt; 馆藏书目查询</a>
+          <a href="#" data-dead>&gt; 座位预约</a>
+          <a href="#" data-dead>&gt; 意见与建议</a>
+          <a href="#" data-dead class="nu">&gt; 站长信箱</a>
+        </div>
+      </div>
+    </aside>
+    <div class="clear"></div>
+  </div>
+
+  <footer class="site">
+    <h4>友情连结：</h4>
+    <div class="friendlinks" id="linkGrid">
+      <a href="#" data-ext="国家图书馆">国家图书馆</a><span class="sep">|</span><a href="#" data-ext="中国国家数字图书馆" class="nu">中国国家数字图书馆</a><span class="sep">|</span><a href="#" data-ext="省图书馆">省图书馆</a><span class="sep">|</span><a href="#" data-ext="市人民政府" class="nu">市人民政府</a><span class="sep">|</span><a href="#" data-ext="市教育局">市教育局</a><br />
+      <a href="#" data-ext="市文化广电和旅游局" class="nu">市文化广电和旅游局</a><span class="sep">|</span><a href="#" data-archive="qx">高原气象资料共享</a><span class="sep">|</span><a href="#" data-ext="市少年儿童图书馆" class="nu">市少年儿童图书馆</a><span class="sep">|</span><a href="#" data-ext="市博物馆">市博物馆</a><br />
+      <a href="#" data-ext="市档案馆">市档案馆</a><span class="sep">|</span><a href="#" data-ext="市青少年宫" class="nu">市青少年宫</a><span class="sep">|</span><a href="#" data-archive="hk" class="nu">旧时刻表存档</a><span class="sep">|</span><a href="#" data-ext="市科技馆">市科技馆</a><span class="sep">|</span><a href="#" data-ext="市新华书店" class="nu">市新华书店</a><br />
+      <a href="#" data-ext="全国图书馆参考咨询联盟" class="nu">全国图书馆参考咨询联盟</a><span class="sep">|</span><a href="#" data-ext="市植物园">市植物园</a><span class="sep">|</span><a href="#" data-archive="zb">标本目录（数字化）</a><span class="sep">|</span><a href="#" data-ext="市气象局" class="nu">市气象局</a><br />
+      <a href="#" data-ext="市交通运输局">市交通运输局</a><span class="sep">|</span><a href="#" data-archive="js" class="nu">旧书清点信息</a>
+    </div>
+
+    <div class="copyright">
+      市图书馆版权所有 © 2016—2026　未经许可不得转载<br />
+      地址：市图书馆新馆（少儿部位于二层）　读者服务：见馆内公示<br />
+      您是本站第 <span class="cnt" id="visitCount">1204857</span> 位访客<br />
+      建议使用IE6.0以上浏览器　1024×768分辨率浏览本站　本页最后更新：2019-06-23
+    </div>
+  </footer>
+
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+  <div class="dialog">
+    <h3 id="dialogTitle">外部链接提示</h3>
+    <div id="dialogBody"></div>
+    <div class="btns"><button type="button" id="dialogOk">确 定</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var overlay = document.getElementById('overlay');
+  var dialogTitle = document.getElementById('dialogTitle');
+  var dialogBody = document.getElementById('dialogBody');
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2600);
+  }
+  function openDialog(title, html) {
+    dialogTitle.textContent = title;
+    dialogBody.innerHTML = html;
+    overlay.classList.add('open');
+    document.getElementById('dialogOk').focus();
+  }
+  function closeDialog() { overlay.classList.remove('open'); }
+  document.getElementById('dialogOk').addEventListener('click', closeDialog);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeDialog(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDialog(); });
+
+  /* 四个不起眼的链接：点开是失效提示，存档信息各不相同 */
+  var archives = {
+    qx: { name: '高原气象资料共享', code: 'QX-023' },
+    hk: { name: '旧时刻表存档', code: 'HK-0600' },
+    zb: { name: '标本目录（数字化）', code: 'ZB-000' },
+    js: { name: '旧书清点信息', code: 'JS-23' }
+  };
+
+  document.querySelectorAll('[data-archive]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var rec = archives[a.getAttribute('data-archive')];
+      openDialog('外部链接提示',
+        '<p>您访问的外部链接已失效，暂时无法打开。</p>' +
+        '<div class="record">' +
+        '原链接名称：<b>' + rec.name + '</b><br />' +
+        '存档编号：<b>' + rec.code + '</b><br />' +
+        '最后更新：<b>2019-06-23</b>' +
+        '</div>' +
+        '<p style="font-size:12.5px">如需查阅该资料，请记录存档编号后自行检索，或向参考咨询部工作人员咨询。</p>');
+    });
+  });
+
+  document.querySelectorAll('[data-ext]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      openDialog('外部链接提示',
+        '<p>您即将离开市图书馆网站，前往「' + a.getAttribute('data-ext') + '」。</p>' +
+        '<p style="font-size:12.5px">外部网站内容由其主办单位负责，与本馆无关。</p>');
+    });
+  });
+
+  document.querySelectorAll('[data-dead]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      showToast('该栏目正在维护中，请稍后再试');
+    });
+  });
+
+  document.querySelectorAll('[data-nav]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  document.getElementById('printBtn').addEventListener('click', function () {
+    showToast('请使用浏览器菜单打印本页');
+  });
+  document.getElementById('topBtn').addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  document.getElementById('closeBtn').addEventListener('click', function () {
+    showToast('请直接关闭浏览器窗口');
+  });
+
+  /* 站内检索：能检索到页脚的链接 */
+  var searchMap = [
+    { keys: ['气象', '天气', '日出', '日落', '高原', 'qx', '023'], target: 'qx' },
+    { keys: ['航班', '飞机', '时刻', '出发', '到达', 'hk', '0600', '06:00'], target: 'hk' },
+    { keys: ['植物', '标本', '采集', '季节', 'zb'], target: 'zb' },
+    { keys: ['旧书', '库存', '清点', '编号', 'js'], target: 'js' }
+  ];
+  document.getElementById('searchForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = document.getElementById('searchInput').value.trim().toLowerCase();
+    if (!q) { showToast('请输入检索词'); return; }
+    if (q.indexOf('读书') >= 0 || q.indexOf('活动') >= 0 || q.indexOf('寒假') >= 0) {
+      showToast('站内检索：找到 1 条相关公告（本页）');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    for (var i = 0; i < searchMap.length; i++) {
+      var hit = searchMap[i].keys.some(function (k) { return q.indexOf(k) >= 0; });
+      if (hit) {
+        var link = document.querySelector('[data-archive="' + searchMap[i].target + '"]');
+        showToast('站内检索：找到 1 条相关链接（见页脚友情连结）');
+        link.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(function () {
+          link.classList.add('flash');
+          setTimeout(function () { link.classList.remove('flash'); }, 1800);
+        }, 450);
+        return;
+      }
+    }
+    showToast('未检索到相关内容，请更换检索词');
+  });
+})();
+</script>
+</body>
+</html>

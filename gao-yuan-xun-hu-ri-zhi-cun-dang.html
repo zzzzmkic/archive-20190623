@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>高原巡护日志存档 — 巡护记录查询</title>
+<style>
+  /* 老式手工网页：宋体小字、表格边框、间距随手写的，不对齐 */
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;color:#000;background:#fff;font-family:"SimSun","宋体",serif;font-size:12px;line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  a{color:#000}
+  button,input,select{font-family:"SimSun","宋体",serif;color:#000;background:#fff}
+  button{cursor:pointer}
+  .wrap{width:782px;max-width:98%;margin:9px auto 0;background:#fff;border:1px solid #000;min-height:100vh}
+
+  .topbar{border-bottom:1px solid #000;font-size:12px;padding:3px 8px 2px 11px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .topbar div:last-child{font-size:12px;margin-right:17px}
+  header.site{padding:21px 12px 0 29px}
+  .site-name{font-family:"SimHei","黑体",sans-serif;font-size:27px;font-weight:700}
+  .site-sub{font-family:"Times New Roman",serif;font-size:12px;margin:1px 0 0 4px}
+  .site-meta{font-size:12px;margin:8px 0 0 2px}
+  nav.main{margin:15px 0 0 -21px;padding:5px 9px 4px;border-top:1px solid #000;border-bottom:3px double #000;font-size:14px}
+  nav.main a{color:#000;text-decoration:none;padding:2px 3px}
+  nav.main a::after{content:" |";text-decoration:none}
+  nav.main a:last-child::after{content:""}
+  nav.main a:hover{text-decoration:underline}
+  nav.main a.on{font-weight:700;text-decoration:underline}
+  .crumb{padding:7px 10px 0 13px;font-size:12px}
+  .crumb span{margin:0 3px}
+
+  .layout{display:grid;grid-template-columns:171px 1fr;align-items:start}
+  aside{padding:13px 9px 34px 11px;border-right:1px solid #000;margin-top:6px}
+  main{padding:9px 15px 57px 18px;min-width:0}
+  .side-box{border:1px solid #000;margin-bottom:19px;background:#fff}
+  .side-box:nth-of-type(3){margin-top:31px}
+  .side-box h3{margin:0;font-family:"SimHei","黑体",sans-serif;font-size:14px;font-weight:700;text-align:center;padding:4px 0 3px;border-bottom:1px solid #000}
+  .side-box ul{list-style:none;margin:0;padding:5px 7px 7px}
+  .side-box li button{width:100%;text-align:left;background:#fff;border:none;padding:3px 2px;color:#000;font-size:12px;display:flex;justify-content:space-between;gap:8px;min-height:30px;align-items:center}
+  .side-box li button:hover{text-decoration:underline}
+  .side-box li button.on{font-weight:700;text-decoration:underline}
+  .side-box .n{font-family:"Times New Roman",serif;font-size:12px}
+  .side-note{padding:7px 8px 6px;font-size:12px;line-height:1.75}
+  .side-note p{margin:0 0 9px;text-indent:2em}
+  .side-note p:last-child{margin-bottom:2px}
+
+  h1.page{font-family:"SimHei","黑体",sans-serif;font-size:19px;text-align:center;margin:12px 23px 14px 0}
+  .page-intro{font-size:14px;line-height:1.85;text-indent:2em;margin:0 4px 23px 1px}
+  .query{border:1px solid #000;padding:12px 10px 9px 16px;margin:0 2px 10px 0}
+  .query-row{display:flex;flex-wrap:wrap;gap:9px 13px;align-items:end}
+  .field{display:flex;flex-direction:column;gap:3px}
+  .field label{font-size:12px;font-weight:700}
+  .field select,.field input{min-height:28px;border:1px solid #000;background:#fff;padding:2px 4px;color:#000;border-radius:0;font-size:12px}
+  .field input{width:196px}
+  .btn{background:#fff;color:#000;border:3px double #000;padding:2px 15px;font-size:14px;border-radius:0;min-height:30px}
+  .btn:hover{text-decoration:underline}
+  .btn.ghost{padding:2px 10px;font-size:12px;border:1px solid #000;min-height:28px}
+  .query-hint{font-size:12px;margin:9px 0 0 71px}
+  .result-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:13px 0 5px 3px}
+  .result-count{font-size:12px}
+  .compare-chip{display:none;align-items:center;gap:9px;border:1px dashed #000;padding:3px 8px;font-size:12px}
+  .compare-chip.show{display:inline-flex}
+  .compare-chip button{background:#fff;border:none;color:#000;min-height:30px;padding:2px 3px;font-size:12px;text-decoration:underline}
+
+  table{width:100%;border-collapse:collapse;font-size:12px;border:1px solid #000}
+  thead th{border:1px solid #000;text-align:center;padding:4px 5px;font-family:"SimHei","黑体",sans-serif;font-weight:700;font-size:12px;white-space:nowrap}
+  tbody td{border:1px solid #000;padding:5px 6px 4px;vertical-align:top;line-height:1.55}
+  td.mono,th.mono{font-family:"Times New Roman","SimSun",serif;white-space:nowrap}
+  .sp{font-weight:700;font-size:13px;white-space:nowrap}
+  .grp{font-size:12px;white-space:nowrap}
+  .cnt{font-weight:700;font-size:15px;font-family:"Times New Roman",serif}
+  .comp{font-size:12px;white-space:nowrap}
+  .note-cell{font-size:12px;min-width:118px}
+  .row-actions{display:flex;flex-direction:column;gap:1px;align-items:flex-start}
+  .link-btn{background:#fff;border:none;color:#000;padding:2px 1px;min-height:30px;font-size:12px;white-space:nowrap;text-decoration:underline}
+  .link-btn.picked{font-weight:700}
+  .empty{padding:29px 18px 41px;text-align:center;font-size:14px;border:1px solid #000;border-top:none}
+
+  section.block{margin-top:43px}
+  section#tags{margin-top:29px}
+  section#attach{margin-top:61px}
+  section.block>h2{font-family:"SimHei","黑体",sans-serif;font-size:16px;margin:0 0 5px 2px;border-bottom:1px solid #000;padding-bottom:4px}
+  section.block>h2::before{content:">> "}
+  section.block>.sub{font-size:12px;margin:0 0 13px 19px}
+  details.fold{border:1px solid #000;margin:0 5px 12px 0;background:#fff}
+  details.fold>summary{padding:6px 9px;cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:34px}
+  details.fold>summary::-webkit-details-marker{display:none}
+  details.fold>summary .chev{font-size:12px;font-weight:400;white-space:nowrap}
+  .fold-body{padding:9px 11px 15px}
+  .fold-body p{margin:0 0 10px;font-size:12px;line-height:1.8;text-indent:2em}
+  .fold-body p:last-child{margin-bottom:0}
+  .annual table{font-size:12px;text-align:center}
+  .annual td:first-child{text-align:left}
+  .flat{font-weight:700}
+  .chart{margin:17px 3px 4px 9px}
+  .chart figcaption{font-size:12px;margin-top:5px;text-align:center}
+  .tag-query{display:flex;flex-wrap:wrap;gap:9px 13px;align-items:end;margin:0 0 12px 23px}
+  .tag-result{font-size:14px;margin-left:6px}
+  .tag-result p{font-size:12px}
+  .tag-card{border:1px solid #000;padding:9px 13px 11px;margin:0 31px 13px 0;background:#fff}
+  .tag-card h4{margin:0 0 7px;font-size:14px}
+  .tag-card dl{display:grid;grid-template-columns:86px 1fr;gap:3px 11px;margin:0;font-size:12px}
+  .tag-card dt{font-weight:700}.tag-card dd{margin:0}
+  .dup-flag{display:inline-block;border:1px solid #000;font-size:12px;padding:0 6px;margin-left:8px;vertical-align:1px}
+  .attach{list-style:none;margin:0 0 0 4px;padding:0;border-top:1px solid #000}
+  .attach li{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:8px 9px 7px;border-bottom:1px dashed #000;flex-wrap:wrap}
+  .attach .fn{font-size:14px}
+  .attach .fm{font-size:12px}
+  .scan{display:none;border:1px dashed #000;padding:16px 21px 9px;margin:14px 7px 0 2px;font-size:14px;line-height:1.95}
+  .scan.show{display:block}
+  .scan .hd{font-size:12px;text-align:center;margin-bottom:13px}
+  .scan p{margin:0 0 12px;text-indent:2em}
+  .scan .missing{font-size:12px;text-align:center;text-indent:0;padding:9px 0}
+  footer.site{border-top:3px double #000;padding:13px 10px 29px;font-size:12px;line-height:1.85;text-align:center}
+  footer.site .cols{display:block}
+  footer.site .cols div{margin-bottom:3px}
+  footer.site .ie{margin-top:11px}
+
+  .overlay{display:none;position:fixed;inset:0;background:#fff;z-index:50;padding:14px;overflow:auto}
+  .overlay.show{display:block}
+  .dialog{background:#fff;width:642px;max-width:97%;margin:5vh auto;border:3px double #000}
+  .dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:11px 15px 8px;border-bottom:1px solid #000}
+  .dialog-head h2{margin:0;font-family:"SimHei","黑体",sans-serif;font-size:17px}
+  .dialog-head .rid{font-size:12px;margin-top:3px}
+  .close{background:#fff;border:1px solid #000;color:#000;width:32px;height:32px;font-size:14px;flex:none}
+  .dialog-body{padding:13px 17px 19px}
+  .kv{display:grid;grid-template-columns:96px 1fr;gap:4px 13px;font-size:13px;margin:0 0 15px}
+  .kv dt{font-weight:700}.kv dd{margin:0}
+  .dialog-body h3{font-family:"SimHei","黑体",sans-serif;font-size:14px;border-bottom:1px solid #000;padding-bottom:4px;margin:19px 0 9px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tags span{border:1px solid #000;padding:1px 8px;font-size:13px;font-family:"Times New Roman",serif}
+  .tags span.dup{font-weight:700;text-decoration:underline}
+  .log-text{font-size:14px;line-height:1.9}
+  .log-text p{margin:0 0 10px;text-indent:2em}
+  .sign{margin-top:15px;font-size:12px;text-align:right;line-height:1.9}
+  .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+  .compare-col{border:1px solid #000;padding:10px 12px}
+  .compare-col h4{margin:0 0 9px;font-size:14px}
+  .compare-col dl{display:grid;grid-template-columns:72px 1fr;gap:3px 10px;margin:0;font-size:12px}
+  .compare-col dt{font-weight:700}.compare-col dd{margin:0}
+  .verdict{margin-top:15px;border:1px dashed #000;padding:10px 13px;font-size:13px;line-height:1.9}
+
+  @media (max-width:720px){
+    .wrap{width:auto;max-width:none;margin:0;border:none}
+    header.site{padding:17px 10px 0 15px}
+    .site-name{font-size:23px}
+    nav.main{margin-left:-8px;font-size:13px;line-height:2}
+    .layout{grid-template-columns:1fr}
+    aside{border-right:none;padding:13px 13px 4px 11px}
+    .side-box:nth-of-type(3){margin-top:19px}
+    main{padding:15px 12px 47px 13px}
+    h1.page{margin-right:0}
+    .query-hint{margin-left:5px}
+    .field{flex:1 1 128px}
+    .field input{width:100%}
+    thead{display:none}
+    tbody tr{display:block;padding:9px 8px 7px;border:1px solid #000;border-top:none}
+    tbody tr:first-child{border-top:1px solid #000}
+    tbody td{display:flex;gap:11px;border:none;padding:2px 0}
+    tbody td::before{content:attr(data-label);font-weight:700;font-size:12px;flex:0 0 63px}
+    .row-actions{flex-direction:row;gap:13px}
+    .annual thead{display:table-header-group}
+    .annual tbody tr{display:table-row;padding:0;border:none}
+    .annual tbody td{display:table-cell;border:1px solid #000;padding:3px 2px;font-size:11px}
+    .annual thead th{padding:3px 2px;font-size:11px;white-space:normal}
+    .annual td::before{content:none}
+    .tag-query{margin-left:3px}
+    .tag-card{margin-right:2px}
+    .compare-grid{grid-template-columns:1fr}
+    .kv{grid-template-columns:82px 1fr}
+    .dialog{margin:2vh auto}
+    .topbar div:last-child{margin-right:0}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div>存档编号 <b>XH-ARCHIVE-07</b>　·　本页为历史记录存档，不再更新</div>
+    <div>最后维护：2023-11-08　·　访问量 004817</div>
+  </div>
+
+  <header class="site">
+    <div class="site-name">高原巡护日志存档</div>
+    <div class="site-sub">PLATEAU PATROL LOG ARCHIVE</div>
+    <div class="site-meta">高原生态监测协作组 · 野生动物巡护记录公开查询（2016 — 2023）</div>
+    <nav class="main" aria-label="主导航">
+      <a href="#" data-nav>存档首页</a>
+      <a href="#" class="on" data-nav>巡护记录</a>
+      <a href="#tags" data-nav>耳标登记</a>
+      <a href="#annual" data-nav>年度汇总</a>
+      <a href="#attach" data-nav>附件与手记</a>
+      <a href="#" data-nav>联系我们</a>
+    </nav>
+  </header>
+
+  <div class="crumb">当前位置：存档首页<span>›</span>巡护记录<span>›</span>记录查询</div>
+
+  <div class="layout">
+    <aside>
+      <div class="side-box">
+        <h3>按物种筛选</h3>
+        <ul id="speciesList"></ul>
+      </div>
+      <div class="side-box">
+        <h3>存档说明</h3>
+        <div class="side-note">
+          <p>本站收录 2016 至 2023 年间七条巡护路线的人工观测记录，原始纸质日志扫描件见「附件与手记」。</p>
+          <p>2023 年 11 月起数据迁移至新系统，本站停止录入。迁移期间个别字段可能显示为空，敬请谅解。</p>
+          <p>如对某条记录有疑问，请注明记录编号后联系协作组办公室。</p>
+        </div>
+      </div>
+      <div class="side-box">
+        <h3>巡护路线</h3>
+        <div class="side-note">
+          <p>1—3 号线：河谷及湖滨地带<br>
+             4—5 号线：山麓灌丛<br>
+             6 号线：盐湖东岸<br>
+             7 号线：界桩 K-140 至 K-181 段</p>
+          <p>7 号线海拔 4,600 米以上，冬季封路，记录以 5—9 月为主。</p>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <h1 class="page">巡护记录查询</h1>
+      <p class="page-intro">每条记录为一次野外观测的原始登记。数量为目测清点数，构成按成年雄性 / 成年雌性 / 幼体分别登记。点击「查看日志」可打开当日的完整巡护记录，包括耳标读数与巡护员备注。</p>
+
+      <form class="query" id="queryForm">
+        <div class="query-row">
+          <div class="field">
+            <label for="qYear">年份</label>
+            <select id="qYear"><option value="">全部年份</option></select>
+          </div>
+          <div class="field">
+            <label for="qSpecies">物种</label>
+            <select id="qSpecies"><option value="">全部物种</option></select>
+          </div>
+          <div class="field">
+            <label for="qKey">关键词 / 群体编号 / 耳标号</label>
+            <input id="qKey" type="text" placeholder="如 ZL-023 或 0417" autocomplete="off">
+          </div>
+          <button class="btn" type="submit">查 询</button>
+          <button class="btn ghost" type="button" id="qReset">重置</button>
+        </div>
+        <div class="query-hint">提示：耳标号可直接输入四位数字查询；群体编号见记录表第二列。两条记录可加入「对照」并排比较。</div>
+      </form>
+
+      <div class="result-bar">
+        <div class="result-count" id="resultCount"></div>
+        <div class="compare-chip" id="compareChip">
+          <span id="compareText"></span>
+          <button type="button" id="compareGo">打开对照</button>
+          <button type="button" id="compareClear">清空</button>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table aria-label="巡护记录表">
+          <thead>
+            <tr>
+              <th>记录编号</th><th>日期 / 时间</th><th>路线</th><th>物种 / 群体</th>
+              <th>数量</th><th>巡护员</th><th>备注摘要</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden>未查询到符合条件的记录。请调整年份或关键词后重试。</div>
+      </div>
+
+      <!-- 年度汇总 -->
+      <section class="block" id="annual">
+        <h2>年度汇总</h2>
+        <p class="sub">各主要群体历年清点数量（取当年首次完整观测值）。</p>
+        <details class="fold">
+          <summary>2016 — 2023 年主要群体数量对照表 <span class="chev">展开 ▾</span></summary>
+          <div class="fold-body annual">
+            <table aria-label="年度汇总表">
+              <thead><tr><th>群体</th><th>2016</th><th>2017</th><th>2018</th><th>2019</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th></tr></thead>
+              <tbody>
+                <tr><td>藏原羚 YL-04 群</td><td>63</td><td>58</td><td>71</td><td>66</td><td>59</td><td>74</td><td>68</td><td>61</td></tr>
+                <tr><td>藏野驴 YL-11 群</td><td>112</td><td>98</td><td>121</td><td>104</td><td>117</td><td>95</td><td>108</td><td>101</td></tr>
+                <tr><td>野牦牛 YN-02 群</td><td>34</td><td>37</td><td>31</td><td>39</td><td>42</td><td>36</td><td>33</td><td>38</td></tr>
+                <tr><td>岩羊 YY-09 群</td><td>85</td><td>92</td><td>78</td><td>88</td><td>81</td><td>95</td><td>90</td><td>84</td></tr>
+                <tr><td>藏羚羊 ZL-017 群</td><td>156</td><td>143</td><td>171</td><td>149</td><td>162</td><td>138</td><td>155</td><td>147</td></tr>
+                <tr><td class="flat">藏羚羊 ZL-023 群</td><td class="flat">47</td><td class="flat">47</td><td class="flat">47</td><td class="flat">47</td><td class="flat">47</td><td class="flat">47</td><td class="flat">47</td><td class="flat">47</td></tr>
+              </tbody>
+            </table>
+            <figure class="chart">
+              <svg viewBox="0 0 640 170" width="100%" role="img" aria-label="ZL-023 群历年数量折线图，八年均为47">
+                <line x1="46" y1="14" x2="46" y2="140" stroke="#000"/>
+                <line x1="46" y1="140" x2="624" y2="140" stroke="#000"/>
+                <g font-size="11" fill="#000" >
+                  <text x="8" y="34">60</text><text x="8" y="76">47</text><text x="8" y="118">30</text>
+                </g>
+                <line x1="46" y1="72" x2="624" y2="72" stroke="#000" stroke-dasharray="4 4"/>
+                <!-- other herds, faint -->
+                <polyline fill="none" stroke="#000" stroke-width="1" stroke-dasharray="5 4" points="70,52 150,60 230,40 310,48 390,58 470,36 550,45 618,55"/>
+                <polyline fill="none" stroke="#000" stroke-width="1" stroke-dasharray="5 4" points="70,104 150,98 230,110 310,94 390,88 470,100 550,106 618,96"/>
+                <!-- ZL-023 -->
+                <polyline fill="none" stroke="#000" stroke-width="1.5" points="70,72 150,72 230,72 310,72 390,72 470,72 550,72 618,72"/>
+                <g fill="#000">
+                  <circle cx="70" cy="72" r="4"/><circle cx="150" cy="72" r="4"/><circle cx="230" cy="72" r="4"/><circle cx="310" cy="72" r="4"/>
+                  <circle cx="390" cy="72" r="4"/><circle cx="470" cy="72" r="4"/><circle cx="550" cy="72" r="4"/><circle cx="618" cy="72" r="4"/>
+                </g>
+                <g font-size="11.5" fill="#000" text-anchor="middle">
+                  <text x="70" y="160">2016</text><text x="150" y="160">2017</text><text x="230" y="160">2018</text><text x="310" y="160">2019</text>
+                  <text x="390" y="160">2020</text><text x="470" y="160">2021</text><text x="550" y="160">2022</text><text x="618" y="160">2023</text>
+                </g>
+                <text x="480" y="56" font-size="12.5" fill="#000" font-weight="700">ZL-023 群</text>
+              </svg>
+              <figcaption>图：ZL-023 群（黑线）与同期其他群体（虚线）历年清点数量。数据来源：巡护记录首次观测值。</figcaption>
+            </figure>
+            <p style="margin-top:12px">编制说明：ZL-023 群历年构成亦为同一登记值（成年雄性 11、成年雌性 28、幼体 8）。汇总编制时曾向 7 号线巡护组核实，答复为「按原始日志照录，未作修正」。本表保留原值。</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 耳标登记 -->
+      <section class="block" id="tags">
+        <h2>耳标登记查询</h2>
+        <p class="sub">输入四位耳标号，查询该耳标的登记个体。耳标由各巡护组在救护或麻醉体检时佩戴，编号全区唯一。</p>
+        <form class="tag-query" id="tagForm">
+          <div class="field">
+            <label for="tagInput">耳标号</label>
+            <input id="tagInput" type="text" inputmode="numeric" placeholder="如 0417" autocomplete="off" style="width:170px">
+          </div>
+          <button class="btn" type="submit">查 询</button>
+        </form>
+        <div class="tag-result" id="tagResult">
+          <p class="none">尚未查询。耳标读数可在每条记录的完整日志中查看。</p>
+        </div>
+      </section>
+
+      <!-- 附件 -->
+      <section class="block" id="attach">
+        <h2>附件与手记</h2>
+        <p class="sub">纸质日志扫描件及转录文本。部分年份扫描件在迁移中损坏，仅存转录。</p>
+        <ul class="attach">
+          <li>
+            <div><span class="fn">2018年7号线巡护日志（扫描件）</span><br><span class="fm">PDF · 41 页 · 上传于 2019-03-12</span></div>
+            <button class="link-btn" type="button" data-dead>下载</button>
+          </li>
+          <li>
+            <div><span class="fn">2019年巡护手记 · 转录文本</span><br><span class="fm">TXT · 转录于 2020-01-06 · 第 3 页原件缺失</span></div>
+            <button class="link-btn" type="button" id="scanToggle" aria-expanded="false">展开转录</button>
+          </li>
+          <li>
+            <div><span class="fn">耳标登记总表（2014—2023）</span><br><span class="fm">XLS · 上传于 2023-10-30 · 迁移中，暂不可下载</span></div>
+            <button class="link-btn" type="button" data-dead>下载</button>
+          </li>
+        </ul>
+        <div class="scan" id="scanText">
+          <div class="hd">—— 2019 年巡护手记转录（节选）· 记录人：多吉 ——</div>
+          <p>6 月 13 日。7 号线，K-150 至 K-170。风大，帐篷绳断了一根。下午见岩羊一群，约八十，照例登记。</p>
+          <p>6 月 14 日。06:00 到 K-163 界桩。ZL-023 群已在桩边等着。说「等着」不准确，它们就是站在那里，头都朝着东边。清点 47，构成和去年一样。我把去年的表翻出来对了两遍，幼体还是 8 只，一只没长大。</p>
+          <p>它们好像认识路。不是跟着车，是走在前面。走到界桩就停，像是到了地方。我们没敢催。停了大概二十分钟，领头的那只回头看了我们一眼，然后整群往东边去了，走得很慢，天还是暗的。</p>
+          <p>耳标读了十二个，和登记表对不上——每个号都有两个。我以为是自己读错了，换小周读，还是一样。回来查登记总表，0417 登记的是雄性，2014 年戴的；可今天读到的 0417 有两只，一雄一雌。其他号也是这样。</p>
+          <p class="missing">［ 第 3 页原件缺失，转录中断 ］</p>
+          <p>6 月 15 日。补记。昨天的事报给站里了，站里说先按原样登记，不要改数。说等新系统上了再核。这一等，怕是又要等一年。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site">
+    <div class="cols">
+      <div><b>高原生态监测协作组</b><br>巡护记录存档办公室</div>
+      <div>地址：高原生态监测站 2 号楼 107 室<br>电话：0979-XXXXXX（工作日 9:00—17:00）</div>
+      <div>本站数据为历史存档，2023 年 11 月 8 日后不再更新。<br>引用本站数据请注明记录编号。</div>
+    </div>
+    <div class="ie">建议使用 IE 6.0 以上版本浏览器　最佳分辨率 1024×768</div>
+  </footer>
+</div>
+
+<!-- detail / compare overlay -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="dialog">
+    <div class="dialog-head">
+      <div><h2 id="dlgTitle"></h2><div class="rid" id="dlgSub"></div></div>
+      <button class="close" id="dlgClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="dialog-body" id="dlgBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ZL-023 群耳标读数：八年完全相同，且每个编号出现两次 */
+  var ZL_TAGS = ["0417","0417","0523","0523","0600","0600","1123","1123","1630","1630","2306","2306"];
+
+  var rangers = ["多吉","小周","扎西","老马","央金"];
+  var zlNotes = [
+    "界桩边停留约二十分钟后向东移动，未受惊扰。",
+    "清点两遍，数目与上年一致，已按原样登记。",
+    "幼体数目未变。耳标读数见日志，待核。",
+    "整群朝东站立，天色未明，未见日出。",
+    "走在巡护车前方，至界桩自行停下。",
+    "构成与历年登记相同，站里要求照录。",
+    "领头个体回头注视巡护员，其余静止。",
+    "06:00 准时出现在界桩处，与往年相同。"
+  ];
+  var zlLog = [
+    "06:00 抵达 K-163 界桩，ZL-023 群已在桩边。清点 47 只：成年雄性 11、成年雌性 28、幼体 8，与历年登记一致。",
+    "整群面朝东方静立约二十分钟，天色始终未明，未见日出。随后由领头个体带队向东缓慢移动，未受车辆惊扰，行进路线与巡护道重合。",
+    "耳标共读得 12 个编号，每个编号均出现两次，分别对应一雄一雌。与登记总表核对未果，已上报，站里答复先按原样登记。"
+  ];
+
+  var records = [];
+  /* 异常群：2016—2023，每年 6 月 14 日 06:00，47 只，构成不变 */
+  for (var y = 2016; y <= 2023; y++) {
+    records.push({
+      id: "XH-" + y + "-0614-07",
+      date: y + "-06-14", time: "06:00", year: y,
+      route: "7 号线", place: "K-163 界桩附近",
+      species: "藏羚羊", group: "ZL-023 群",
+      count: 47, comp: "雄 11 · 雌 28 · 幼 8",
+      ranger: rangers[(y - 2016) % rangers.length],
+      weather: "晴，微风，能见度良好",
+      note: zlNotes[y - 2016],
+      tags: ZL_TAGS.slice(),
+      log: zlLog,
+      zl: true
+    });
+  }
+  /* 正常记录：数量逐年浮动，耳标不重复 */
+  var normal = [
+    ["XH-2023-0521-02","2023-05-21","07:40","2 号线","湖滨西岸","藏原羚","YL-04 群",61,"雄 14 · 雌 33 · 幼 14","央金","多云","湖边饮水，受惊后向南散开。",["2210","2214","2231","2257"]],
+    ["XH-2023-0618-04","2023-06-18","09:15","4 号线","山麓灌丛带","岩羊","YY-09 群",84,"雄 22 · 雌 41 · 幼 21","老马","晴","在陡坡上觅食，幼体活动频繁。",["3305","3319","3342"]],
+    ["XH-2023-0703-06","2023-07-03","08:02","6 号线","盐湖东岸","藏野驴","YL-11 群",101,"雄 26 · 雌 52 · 幼 23","扎西","晴，风力 4 级","沿湖岸向北移动，队形松散。",["1180","1196","1204","1221","1240"]],
+    ["XH-2022-0609-07","2022-06-09","06:35","7 号线","K-152 附近","藏羚羊","ZL-017 群",155,"雄 31 · 雌 89 · 幼 35","多吉","阴","迁徙途中，行进速度较快，未能逐只清点耳标。",["0712","0745","0790"]],
+    ["XH-2022-0814-03","2022-08-14","10:20","3 号线","河谷草甸","野牦牛","YN-02 群",33,"雄 9 · 雌 17 · 幼 7","小周","小雨","雨中静卧，接近至 200 米未起身。",["0091","0107"]],
+    ["XH-2021-0530-02","2021-05-30","07:12","2 号线","湖滨西岸","藏原羚","YL-04 群",74,"雄 18 · 雌 38 · 幼 18","央金","晴","产羔季，雌性多带幼体，警戒性强。",["2203","2248","2266","2290"]],
+    ["XH-2021-0711-06","2021-07-11","08:47","6 号线","盐湖东岸","藏野驴","YL-11 群",95,"雄 24 · 雌 49 · 幼 22","扎西","晴","与上月相比少 13 只，疑分群向北。",["1177","1219","1255"]],
+    ["XH-2020-0622-07","2020-06-22","06:50","7 号线","K-158 附近","藏羚羊","ZL-017 群",162,"雄 34 · 雌 92 · 幼 36","老马","多云","大群通过，扬尘明显，清点误差约 ±5。",["0705","0733","0768","0801"]],
+    ["XH-2020-0905-04","2020-09-05","09:31","4 号线","山麓灌丛带","岩羊","YY-09 群",81,"雄 20 · 雌 40 · 幼 21","小周","晴","发情期前，雄性之间有顶撞行为。",["3311","3350"]],
+    ["XH-2019-0614-07b","2019-06-14","11:05","7 号线","K-170 附近","岩羊","YY-09 群",88,"雄 23 · 雌 43 · 幼 22","多吉","晴，风大","同日下午补记，与上午记录无关。",["3308","3327","3361"]],
+    ["XH-2019-0726-03","2019-07-26","08:18","3 号线","河谷草甸","野牦牛","YN-02 群",39,"雄 11 · 雌 19 · 幼 9","扎西","阴","新出生幼体 2 只，已登记。",["0088","0095","0113"]],
+    ["XH-2018-0602-02","2018-06-02","07:05","2 号线","湖滨西岸","藏原羚","YL-04 群",71,"雄 16 · 雌 37 · 幼 18","央金","晴","清晨活动，见狐狸尾随，未发生捕食。",["2196","2225","2273"]],
+    ["XH-2018-0719-06","2018-07-19","08:40","6 号线","盐湖东岸","藏野驴","YL-11 群",121,"雄 30 · 雌 61 · 幼 30","老马","晴","历年最多的一次，幼体比例正常。",["1162","1188","1233","1260"]],
+    ["XH-2017-0610-07","2017-06-10","06:44","7 号线","K-155 附近","藏羚羊","ZL-017 群",143,"雄 29 · 雌 82 · 幼 32","多吉","多云","迁徙群，方向朝北，与往年路线一致。",["0720","0757"]],
+    ["XH-2017-0828-03","2017-08-28","10:02","3 号线","河谷草甸","野牦牛","YN-02 群",37,"雄 10 · 雌 18 · 幼 9","小周","小雨","一头老年雄性行动迟缓，单独记录。",["0099"]],
+    ["XH-2016-0527-02","2016-05-27","07:26","2 号线","湖滨西岸","藏原羚","YL-04 群",63,"雄 15 · 雌 32 · 幼 16","央金","晴","本年度首次完整观测。",["2181","2209","2241"]]
+  ];
+  normal.forEach(function(r){
+    records.push({
+      id:r[0], date:r[1], time:r[2], year:+r[1].slice(0,4), route:r[3], place:r[4],
+      species:r[5], group:r[6], count:r[7], comp:r[8], ranger:r[9], weather:r[10],
+      note:r[11], tags:r[12],
+      log:["按常规路线巡护，"+r[4]+"发现"+r[5]+r[6]+"，清点 "+r[7]+" 只（"+r[8]+"）。",
+           r[11]+"耳标读数已登记，与总表核对无误。",
+           "观测结束，继续沿"+r[3]+"巡护，未发现盗猎痕迹及受伤个体。"],
+      zl:false
+    });
+  });
+  records.sort(function(a,b){ return b.date.localeCompare(a.date) || a.time.localeCompare(b.time); });
+
+  /* 耳标登记表：ZL 群的每个编号登记了两个个体 */
+  var registry = {};
+  var zlTagInfo = [
+    ["0417","藏羚羊","成年雄性","2014-08-19","7 号线救护站"],
+    ["0523","藏羚羊","成年雄性","2014-08-19","7 号线救护站"],
+    ["0600","藏羚羊","成年雄性","2015-06-14","K-163 界桩附近"],
+    ["1123","藏羚羊","成年雄性","2015-06-14","K-163 界桩附近"],
+    ["1630","藏羚羊","成年雄性","2015-06-14","K-163 界桩附近"],
+    ["2306","藏羚羊","成年雄性","2015-06-14","K-163 界桩附近"]
+  ];
+  zlTagInfo.forEach(function(t){
+    registry[t[0]] = [
+      {species:t[1], sex:t[2], reg:t[3], place:t[4], group:"ZL-023 群", last:"2023-06-14 06:00，K-163 界桩附近"},
+      {species:t[1], sex:"成年雌性", reg:t[3], place:t[4], group:"ZL-023 群", last:"2023-06-14 06:00，K-163 界桩附近"}
+    ];
+  });
+  /* 普通耳标（单只登记） */
+  [["2210","藏原羚","成年雌性","2019-05-20","2 号线湖滨","YL-04 群","2023-05-21，湖滨西岸"],
+   ["3305","岩羊","成年雄性","2020-09-04","4 号线山麓","YY-09 群","2023-06-18，山麓灌丛带"],
+   ["1180","藏野驴","成年雌性","2018-07-18","6 号线盐湖","YL-11 群","2023-07-03，盐湖东岸"],
+   ["0712","藏羚羊","成年雌性","2017-06-09","7 号线 K-152","ZL-017 群","2022-06-09，K-152 附近"],
+   ["0091","野牦牛","成年雄性","2016-08-27","3 号线河谷","YN-02 群","2022-08-14，河谷草甸"]
+  ].forEach(function(t){
+    registry[t[0]] = [{species:t[1], sex:t[2], reg:t[3], place:t[4], group:t[5], last:t[6]}];
+  });
+
+  /* ---------- DOM ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+  var tbody = $("tbody"), empty = $("empty"), resultCount = $("resultCount");
+  var qYear = $("qYear"), qSpecies = $("qSpecies"), qKey = $("qKey");
+  var compare = []; /* record ids, max 2 */
+
+  var years = [], species = [];
+  records.forEach(function(r){
+    if (years.indexOf(r.year) < 0) years.push(r.year);
+    if (species.indexOf(r.species) < 0) species.push(r.species);
+  });
+  years.sort(function(a,b){return b-a;});
+  years.forEach(function(y){ qYear.insertAdjacentHTML("beforeend", '<option value="'+y+'">'+y+' 年</option>'); });
+  species.forEach(function(s){ qSpecies.insertAdjacentHTML("beforeend", '<option value="'+s+'">'+s+'</option>'); });
+
+  var spList = $("speciesList");
+  function renderSpeciesList(){
+    var html = '<li><button type="button" data-sp="" class="'+(qSpecies.value===""?"on":"")+'">全部物种<span class="n">'+records.length+'</span></button></li>';
+    species.forEach(function(s){
+      var n = records.filter(function(r){return r.species===s;}).length;
+      html += '<li><button type="button" data-sp="'+s+'" class="'+(qSpecies.value===s?"on":"")+'">'+s+'<span class="n">'+n+'</span></button></li>';
+    });
+    spList.innerHTML = html;
+    Array.prototype.forEach.call(spList.querySelectorAll("button"), function(b){
+      b.addEventListener("click", function(){ qSpecies.value = b.getAttribute("data-sp"); render(); });
+    });
+  }
+
+  function matches(r){
+    if (qYear.value && r.year !== +qYear.value) return false;
+    if (qSpecies.value && r.species !== qSpecies.value) return false;
+    var k = qKey.value.trim();
+    if (k) {
+      var hay = [r.id, r.group, r.species, r.place, r.route, r.ranger, r.note, r.tags.join(" ")].join(" ");
+      if (hay.indexOf(k) < 0) return false;
+    }
+    return true;
+  }
+
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+  function render(){
+    renderSpeciesList();
+    var rows = records.filter(matches);
+    resultCount.innerHTML = "共查询到 <b>" + rows.length + "</b> 条记录" +
+      (qKey.value.trim() ? "（关键词：「" + esc(qKey.value.trim()) + "」）" : "");
+    empty.hidden = rows.length > 0;
+    tbody.innerHTML = rows.map(function(r){
+      var picked = compare.indexOf(r.id) >= 0;
+      return "<tr>" +
+        '<td data-label="记录编号" class="mono">' + r.id + "</td>" +
+        '<td data-label="日期" class="mono">' + r.date + "<br>" + r.time + "</td>" +
+        '<td data-label="路线">' + r.route + '<br><span class="grp">' + r.place + "</span></td>" +
+        '<td data-label="物种"><span class="sp">' + r.species + '</span><br><span class="grp">' + r.group + "</span></td>" +
+        '<td data-label="数量"><span class="cnt">' + r.count + '</span> 只<br><span class="comp">' + r.comp + "</span></td>" +
+        '<td data-label="巡护员">' + r.ranger + "</td>" +
+        '<td data-label="备注" class="note-cell">' + r.note + "</td>" +
+        '<td data-label="操作"><div class="row-actions">' +
+          '<button type="button" class="link-btn" data-view="' + r.id + '">查看日志</button>' +
+          '<button type="button" class="link-btn' + (picked ? " picked" : "") + '" data-cmp="' + r.id + '">' + (picked ? "✓ 已加入对照" : "加入对照") + "</button>" +
+        "</div></td></tr>";
+    }).join("");
+    Array.prototype.forEach.call(tbody.querySelectorAll("[data-view]"), function(b){
+      b.addEventListener("click", function(){ openDetail(byId(b.getAttribute("data-view"))); });
+    });
+    Array.prototype.forEach.call(tbody.querySelectorAll("[data-cmp]"), function(b){
+      b.addEventListener("click", function(){ toggleCompare(b.getAttribute("data-cmp")); });
+    });
+    updateCompareChip();
+  }
+
+  function byId(id){ return records.filter(function(r){return r.id===id;})[0]; }
+
+  function toggleCompare(id){
+    var i = compare.indexOf(id);
+    if (i >= 0) compare.splice(i,1);
+    else { if (compare.length >= 2) compare.shift(); compare.push(id); }
+    render();
+  }
+  function updateCompareChip(){
+    var chip = $("compareChip");
+    if (!compare.length) { chip.className = "compare-chip"; return; }
+    chip.className = "compare-chip show";
+    $("compareText").textContent = compare.length === 1
+      ? "已选 1 条，再选 1 条即可对照"
+      : "已选 2 条记录";
+    $("compareGo").style.display = compare.length === 2 ? "" : "none";
+  }
+  $("compareClear").addEventListener("click", function(){ compare = []; render(); });
+  $("compareGo").addEventListener("click", function(){ openCompare(byId(compare[0]), byId(compare[1])); });
+
+  /* ---------- dialog ---------- */
+  var overlay = $("overlay");
+  function showDialog(title, sub, html){
+    $("dlgTitle").textContent = title;
+    $("dlgSub").textContent = sub;
+    $("dlgBody").innerHTML = html;
+    overlay.className = "overlay show";
+    $("dlgClose").focus();
+  }
+  function closeDialog(){ overlay.className = "overlay"; }
+  $("dlgClose").addEventListener("click", closeDialog);
+  overlay.addEventListener("click", function(e){ if (e.target === overlay) closeDialog(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDialog(); });
+
+  function tagChips(tags){
+    var seen = {};
+    return tags.map(function(t){
+      var dup = seen[t]; seen[t] = true;
+      return '<span class="' + (dup ? "dup" : "") + '">' + t + "</span>";
+    }).join("");
+  }
+
+  function openDetail(r){
+    var html =
+      '<dl class="kv">' +
+      "<dt>观测时间</dt><dd>" + r.date + " " + r.time + "</dd>" +
+      "<dt>观测地点</dt><dd>" + r.route + " · " + r.place + "</dd>" +
+      "<dt>物种 / 群体</dt><dd>" + r.species + " " + r.group + "</dd>" +
+      "<dt>清点数量</dt><dd><b>" + r.count + " 只</b>（" + r.comp + "）</dd>" +
+      "<dt>天气</dt><dd>" + r.weather + "</dd>" +
+      "<dt>巡护员</dt><dd>" + r.ranger + "</dd>" +
+      "</dl>" +
+      "<h3>耳 标 读 数</h3>" +
+      '<div class="tags">' + tagChips(r.tags) + "</div>" +
+      (r.zl ? '<p style="font-size:13px;color:#000;margin:10px 0 0">注：加粗下划线为重复读到的编号。本条记录中每个编号均出现两次，复核无误，原因未明。</p>' : "") +
+      "<h3>巡 护 日 志</h3>" +
+      '<div class="log-text">' + r.log.map(function(p){return "<p>"+p+"</p>";}).join("") + "</div>" +
+      '<div class="sign">记录人：' + r.ranger + "<br>登记日期：" + r.date + "</div>";
+    showDialog(r.species + " " + r.group + " · 巡护日志", "记录编号 " + r.id, html);
+  }
+
+  function compareCol(r){
+    return '<div class="compare-col"><h4>' + r.date + " " + r.time + "</h4><dl>" +
+      "<dt>记录编号</dt><dd>" + r.id + "</dd>" +
+      "<dt>地点</dt><dd>" + r.route + " · " + r.place + "</dd>" +
+      "<dt>物种 / 群体</dt><dd>" + r.species + " " + r.group + "</dd>" +
+      "<dt>数量</dt><dd><b>" + r.count + " 只</b></dd>" +
+      "<dt>构成</dt><dd>" + r.comp + "</dd>" +
+      "<dt>巡护员</dt><dd>" + r.ranger + "</dd>" +
+      "<dt>耳标读数</dt><dd>" + r.tags.join("、") + "</dd>" +
+      "</dl></div>";
+  }
+  function openCompare(a, b){
+    var sameCount = a.count === b.count, sameComp = a.comp === b.comp;
+    var overlap = a.tags.filter(function(t){ return b.tags.indexOf(t) >= 0; });
+    var uniqOverlap = overlap.filter(function(t,i){ return overlap.indexOf(t) === i; });
+    var verdict;
+    if (a.zl && b.zl) {
+      verdict = "两条记录相隔 <b>" + Math.abs(a.year - b.year) + " 年</b>，观测日期同为 6 月 14 日 06:00，地点同为 K-163 界桩。" +
+        "数量同为 <b>47 只</b>，构成完全相同，幼体数目未变；耳标读数 <b>12 个编号全部重合</b>，且每个编号在两条记录中都出现两次。" +
+        "按常理，幼体应当长大，个体会出生与死亡，耳标也不会成对重复。此对照结果与历年记录一致，存档中未见任何一年的修正说明。";
+    } else {
+      verdict = "数量" + (sameCount ? "相同（" + a.count + " 只）" : "不同（" + a.count + " 只 / " + b.count + " 只）") +
+        "，构成" + (sameComp ? "相同" : "不同") +
+        "，耳标编号重合 " + uniqOverlap.length + " 个" +
+        (uniqOverlap.length ? "（" + uniqOverlap.join("、") + "）" : "") + "。";
+    }
+    showDialog("记录对照", a.id + "　↔　" + b.id,
+      '<div class="compare-grid">' + compareCol(a) + compareCol(b) + "</div>" +
+      '<div class="verdict">' + verdict + "</div>");
+  }
+
+  /* ---------- query / tag query / misc ---------- */
+  $("queryForm").addEventListener("submit", function(e){ e.preventDefault(); render(); });
+  qYear.addEventListener("change", render);
+  qSpecies.addEventListener("change", render);
+  $("qReset").addEventListener("click", function(){
+    qYear.value = ""; qSpecies.value = ""; qKey.value = ""; render();
+  });
+
+  $("tagForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var k = $("tagInput").value.trim();
+    var box = $("tagResult");
+    if (!k) { box.innerHTML = '<p class="none">请输入四位耳标号。</p>'; return; }
+    var list = registry[k];
+    if (!list) {
+      box.innerHTML = '<p class="none">耳标 ' + esc(k) + ' 未在登记表中找到。可能为未迁移数据，或编号输入有误。</p>';
+      return;
+    }
+    var head = list.length > 1
+      ? '<p style="margin:0 0 12px">耳标 <b>' + esc(k) + '</b> 共登记 <b>' + list.length + '</b> 个个体。<span class="dup-flag">编号重复</span></p>' +
+        '<p class="none" style="margin:0 0 14px">按登记规则耳标编号应全区唯一。以下两条登记的日期、地点完全相同，存档中未见更正记录。</p>'
+      : '<p style="margin:0 0 12px">耳标 <b>' + esc(k) + '</b> 共登记 1 个个体。</p>';
+    box.innerHTML = head + list.map(function(t, i){
+      return '<div class="tag-card"><h4>' + t.species + " · " + t.sex + (list.length > 1 ? "（登记 " + (i+1) + "）" : "") + "</h4><dl>" +
+        "<dt>所属群体</dt><dd>" + t.group + "</dd>" +
+        "<dt>佩戴日期</dt><dd>" + t.reg + "</dd>" +
+        "<dt>佩戴地点</dt><dd>" + t.place + "</dd>" +
+        "<dt>最近观测</dt><dd>" + t.last + "</dd>" +
+        "</dl></div>";
+    }).join("");
+  });
+
+  $("scanToggle").addEventListener("click", function(){
+    var s = $("scanText"), open = s.className.indexOf("show") >= 0;
+    s.className = open ? "scan" : "scan show";
+    this.textContent = open ? "展开转录" : "收起转录";
+    this.setAttribute("aria-expanded", String(!open));
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-dead]"), function(b){
+    b.addEventListener("click", function(){
+      b.textContent = "文件迁移中";
+      setTimeout(function(){ b.textContent = "下载"; }, 2200);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-nav]"), function(a){
+    a.addEventListener("click", function(e){
+      var href = a.getAttribute("href");
+      if (href === "#") {
+        e.preventDefault();
+        if (a.textContent.indexOf("联系") >= 0) {
+          showDialog("联系我们", "高原生态监测协作组 · 巡护记录存档办公室",
+            '<div class="log-text"><p>地址：高原生态监测站 2 号楼 107 室</p><p>电话：0979-XXXXXX（工作日 9:00—17:00）</p>' +
+            '<p>查询历史记录时请注明记录编号。本站已于 2023 年 11 月停止维护，留言功能关闭。</p></div>');
+        } else {
+          window.scrollTo(0, 0);
+        }
+      }
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

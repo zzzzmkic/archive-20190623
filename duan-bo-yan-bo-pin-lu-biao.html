@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>短波广播频率表 - 业余收听资料存档</title>
+<style>
+  /* 业余站长手写样式，改了好几年，凑合看吧 */
+  body{
+    margin:0; background:#fff; color:#000;
+    font-family:"SimSun","Songti SC","STSong",serif;
+    font-size:16px; line-height:1.7;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  a{color:#000}
+  a:visited{color:#000}
+  ::placeholder{color:#000}
+  :focus-visible{outline:1px dotted #000;outline-offset:2px}
+  ::selection{background:#000;color:#fff}
+  hr{border:none;border-top:1px solid #000;margin:10px 0}
+
+  #page{width:780px;max-width:94%;margin:8px auto 0}
+
+  .topline{font-size:12.5px;padding:2px 0 0}
+  .topline .r{float:right}
+  .topline a{text-decoration:none}
+  .topline a:hover{text-decoration:underline}
+
+  h1.title{
+    font-family:"SimHei","Heiti SC","PingFang SC",sans-serif;
+    font-size:34px;font-weight:700;text-align:center;
+    margin:26px 0 4px;letter-spacing:6px;
+  }
+  .subtitle{text-align:center;font-size:14.5px;margin:0 30px}
+  .updateline{font-size:12.5px;margin:14px 0 0 6px;font-family:"Times New Roman","SimSun",serif}
+
+  .nav{text-align:center;font-size:15px;padding:7px 0 9px;border-top:1px solid #000;border-bottom:3px double #000;margin-top:8px}
+  .nav a{text-decoration:none;margin:0 4px}
+  .nav a:hover{text-decoration:underline}
+  .nav a.cur{font-weight:700}
+
+  .notice{font-size:14px;margin:16px 0 4px}
+  .notice marquee{border-top:1px dashed #000;border-bottom:1px dashed #000;padding:5px 0}
+
+  /* 右边栏，浮动的，老办法 */
+  aside{float:right;width:186px;margin:18px 0 20px 18px}
+  aside .box{border:1px solid #000;padding:7px 9px 9px;margin-bottom:26px;font-size:14px}
+  aside .box.noborder{border:none;padding:0 2px}
+  aside .box h2{
+    font-size:15px;text-align:center;margin:0 0 7px;padding-bottom:5px;
+    border-bottom:1px solid #000;font-family:"SimHei","Heiti SC",sans-serif;font-weight:700;
+  }
+  aside .box.noborder h2{text-align:left;border-bottom:none;font-family:"SimSun",serif;font-size:16px}
+  aside p{margin:0 0 8px}
+  aside ul{margin:0;padding-left:17px}
+  aside li{margin:4px 0}
+  aside .small{font-size:12.5px}
+  .counter{font-family:"Times New Roman",serif;font-size:17px;letter-spacing:1px}
+  .counter b{border:1px solid #000;font-weight:400;padding:0 3px;margin-right:1px}
+
+  main{overflow:hidden;padding-top:6px}
+  section{margin-bottom:30px}
+  p{margin:0 0 10px}
+  p.indent{text-indent:2em}
+  .small{font-size:13px}
+
+  h2.h-freq{
+    font-family:"SimHei","Heiti SC",sans-serif;font-size:21px;font-weight:700;
+    margin:14px 0 10px;padding-bottom:4px;border-bottom:3px double #000;
+  }
+  h2.h-reports{font-size:18px;font-weight:700;margin:44px 0 6px}
+  h2.h-terms{font-size:16px;font-weight:700;text-align:center;margin:8px 0 14px;letter-spacing:4px}
+  h2.h-submit{font-family:"SimHei","Heiti SC",sans-serif;font-size:17px;font-weight:700;margin:26px 0 8px}
+  h2.h-log{font-size:15px;font-weight:700;margin:12px 0 8px}
+
+  form.filters{font-size:14px;margin:12px 0 6px;line-height:2.1}
+  form.filters input,form.filters select{
+    font:inherit;font-size:14px;color:#000;background:#fff;
+    border:1px solid #000;border-radius:0;padding:3px 5px;min-height:30px;max-width:72vw;
+  }
+  form.filters input{width:168px}
+  form.filters button{
+    font:inherit;font-size:14px;color:#000;background:#fff;cursor:pointer;
+    border:1px solid #000;border-radius:0;padding:3px 14px;min-height:30px;
+  }
+  form.filters button:hover{text-decoration:underline}
+  #count{font-size:13px;margin:4px 0 8px}
+
+  table{border-collapse:collapse;width:100%}
+  caption{text-align:left;font-size:12.5px;padding-bottom:5px}
+  th,td{border:1px solid #000;padding:5px 7px;vertical-align:top;text-align:left}
+  th{font-size:13.5px;text-align:center;font-family:"SimHei","Heiti SC",sans-serif;padding:6px 4px}
+  td.freq{font-family:"Times New Roman",serif;font-weight:700;font-size:17px;text-align:center;white-space:nowrap}
+  td.time{font-size:13px;text-align:center;white-space:nowrap;font-family:"Times New Roman","SimSun",serif}
+  td.name{font-size:15px}
+  td.lang{font-size:14px;text-align:center;white-space:nowrap}
+  td.site{font-size:14px;white-space:nowrap}
+  td.note{font-size:13.5px}
+  tbody tr.row{cursor:pointer}
+  tbody tr.row:hover td{text-decoration:underline}
+  tr.detail td{font-size:14px;line-height:1.85;padding:8px 12px 10px 26px}
+  tr.detail b{font-weight:700}
+  .hidden{display:none !important}
+
+  .report{margin-bottom:14px}
+  .report h3{margin:0 0 2px;font-weight:700}
+  .report:nth-of-type(1) h3{font-size:17px}
+  .report:nth-of-type(2) h3{font-size:15.5px}
+  .report:nth-of-type(3) h3{font-size:16.5px;font-family:"SimHei","Heiti SC",sans-serif}
+  .report:nth-of-type(4) h3{font-size:15px}
+  .report:nth-of-type(5) h3{font-size:16px}
+  .report:nth-of-type(6) h3{font-size:15.5px}
+  .report .meta{font-size:12.5px;margin-bottom:5px}
+  .report p{text-indent:2em;margin-bottom:7px}
+  .report .reply{border-left:1px dashed #000;padding-left:11px;font-size:14.5px;margin:9px 0 30px 22px}
+  .report:nth-of-type(3) .reply{margin-left:8px;margin-bottom:12px}
+
+  dl.terms{margin:0 0 0 14px;font-size:15px}
+  dl.terms dt{font-weight:700;float:left;clear:left;width:86px}
+  dl.terms dd{margin:0 0 9px 96px}
+
+  ul.log{margin:0;padding-left:22px;font-size:15px}
+  ul.log li{margin:5px 0}
+  ul.log .d{font-family:"Times New Roman",serif;margin-right:9px}
+
+  .clear{clear:both}
+  footer{clear:both;border-top:1px solid #000;margin-top:56px;padding:14px 0 34px;text-align:center;font-size:12.5px;line-height:1.9}
+  footer p{margin:0}
+
+  @media (max-width:680px){
+    h1.title{font-size:25px;letter-spacing:2px;margin-top:18px}
+    .subtitle{margin:0 2px}
+    aside{float:none;width:auto;margin:30px 0 10px}
+    main{overflow:visible}
+    table,thead,tbody,tr,td{display:block;width:100%}
+    thead{display:none}
+    tbody tr.row{border-bottom:1px solid #000;margin-bottom:9px;padding:5px 0 7px}
+    tbody td{border:none;padding:2px 0;display:flex;gap:9px;text-align:left;white-space:normal}
+    tbody td::before{content:attr(data-label);flex:0 0 66px;font-size:13px;padding-top:2px}
+    td.freq{text-align:left}
+    tr.detail{margin:-9px 0 9px;border-bottom:1px solid #000}
+    tr.detail td{display:block;padding-left:12px}
+    tr.detail td::before{content:none}
+    caption{display:block;width:100%}
+    dl.terms dt{float:none;width:auto}
+    dl.terms dd{margin:0 0 10px 18px}
+    .topline .r{float:none;display:block;margin-top:2px}
+  }
+</style>
+</head>
+<body>
+<div id="page">
+
+<div class="topline">
+  业余短波收听爱好者 · 资料存档站
+  <span class="r"><a href="#freq">频率表</a> · <a href="#reports">收听报告</a> · <a href="#log">更新日志</a></span>
+</div>
+<hr>
+
+<h1 class="title">短波广播频率表</h1>
+<p class="subtitle">本站由业余收听者维护，数据来自公开广播时刻表与各地听友的收听报告。时间均为北京时间（BJT）。</p>
+<p class="updateline">最后更新：2025 年 11 月 18 日　|　收录频率 18 条　|　收听报告 6 篇</p>
+
+<div class="nav">
+  <a href="#freq" class="cur">频率表</a> |
+  <a href="#reports">收听报告</a> |
+  <a href="#terms">术语说明</a> |
+  <a href="#submit">投稿说明</a> |
+  <a href="#log">更新日志</a>
+</div>
+
+<div class="notice"><marquee scrollamount="3">【冬季频率调整】每年 10 月底至次年 3 月底为冬季播出季，部分电台更换频率或缩短播出时间。本表已按 2025 年冬季时刻表核对一遍，如与实际收听不符，欢迎来信更正。</marquee></div>
+
+<aside>
+  <div class="box">
+    <h2>站长的话</h2>
+    <p>本站维护到第七个年头了。频率表里绝大多数条目都能对上登记电台，唯独有一条跟了好几年，始终查不到出处。先留着吧，说不定哪天就有听友能解开。</p>
+    <p class="small">—— 站长，2025 年 11 月</p>
+  </div>
+
+  <div class="box noborder">
+    <h2>常用波段</h2>
+    <ul>
+      <li><a href="#freq" data-band-link="49">49 米（5950–6200 kHz）</a></li>
+      <li><a href="#freq" data-band-link="41">41 米（7100–7450 kHz）</a></li>
+      <li><a href="#freq" data-band-link="31">31 米（9400–9900 kHz）</a></li>
+      <li><a href="#freq" data-band-link="25">25 米（11600–12100 kHz）</a></li>
+      <li><a href="#freq" data-band-link="22">22 米（13570–13870 kHz）</a></li>
+      <li><a href="#freq" data-band-link="19">19 米（15100–15800 kHz）</a></li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <h2>本站统计</h2>
+    <p>访问计数<br><span class="counter"><b>0</b><b>0</b><b>4</b><b>8</b><b>1</b><b>7</b><b>2</b></span></p>
+    <p class="small">收录频率 18 条<br>收听报告 6 篇<br>待核实条目 1 条</p>
+  </div>
+
+  <div class="box noborder">
+    <h2>站内导航</h2>
+    <ul>
+      <li><a href="#freq">频率表（冬季）</a></li>
+      <li><a href="#reports">收听报告</a></li>
+      <li><a href="#terms">术语说明</a></li>
+      <li><a href="#submit">投稿说明</a></li>
+      <li><a href="#log">更新日志</a></li>
+    </ul>
+  </div>
+</aside>
+
+<main>
+
+<section id="freq">
+  <h2 class="h-freq">【频率表（冬季）】</h2>
+  <p class="indent">下表按频率由低到高排列。点击任意一行可展开该频率的详细记录，包括发射功率、首次记录日期等。标有「待核实」的条目为听友多次收到、但尚未对应到已登记电台的信号，暂予保留。</p>
+
+  <form class="filters" id="filters">
+    关键词 <input type="search" id="q" placeholder="电台名 / 频率 / 地点">
+    波段
+    <select id="band">
+      <option value="">全部波段</option>
+      <option value="49">49 米</option>
+      <option value="41">41 米</option>
+      <option value="31">31 米</option>
+      <option value="25">25 米</option>
+      <option value="22">22 米</option>
+      <option value="19">19 米</option>
+    </select>
+    播出时段
+    <select id="slot">
+      <option value="">全部时段</option>
+      <option value="morning">清晨（05:00–08:00）</option>
+      <option value="day">白天（08:00–17:00）</option>
+      <option value="evening">傍晚（17:00–21:00）</option>
+      <option value="night">夜间（21:00–05:00）</option>
+    </select>
+    <button type="submit">查询</button>
+    <button type="button" id="reset">重置</button>
+  </form>
+  <p id="count" role="status"></p>
+
+  <table id="ftable">
+    <caption>频率单位：kHz。发射地点为电台登记的发射台所在地。</caption>
+    <thead><tr>
+      <th>频率</th><th>时间 (BJT)</th><th>电台 / 节目</th><th>语言</th><th>发射地点</th><th>备注</th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <p class="small" id="empty" hidden>没有符合条件的记录。可以换一个关键词，或者把时段放宽一点再查。</p>
+</section>
+
+<section id="reports">
+  <h2 class="h-reports">■ 收听报告</h2>
+  <p class="small">以下为听友来信摘录，按收到日期由新到旧排列。信号质量采用 SINPO 五级评分，见「术语说明」。</p>
+  <br>
+
+  <article class="report">
+    <h3>清晨的 7235，又来了</h3>
+    <div class="meta">2025-10-26 收到 · 兰州听友 · 德生 S-2000 + 室外长线天线 · 7235 kHz · SINPO 45444</div>
+    <p>站长好。跟了快一个月了，7235 每天早上六点整准时出现，一秒不差。没有报时，没有台呼，也没有人说话，就是一段乐声，旋律很慢，像隔着很远的水面传过来的。最怪的是信号的方向感：我把天线转了几个方向，强弱几乎没变化，不像短波从电离层反射下来的样子，倒像是贴着地面、从地平线那边平平地传过来的。六点零七分，乐声戛然而止，没有结束语，频点上一下子只剩底噪。</p>
+    <p>我查了冬季时刻表，这个频点在清晨时段没有任何登记电台。麻烦站长帮我核对一下，是不是我漏了哪家新开播的台？</p>
+    <div class="reply"><b>站长回复：</b>已核对 2025 年冬季公开时刻表，7235 kHz 清晨时段确无登记电台。此信号本站自 2019 年起陆续收到类似报告，来源一直未能确认，已在频率表中标注「待核实」。如能录音，请把音频文件发来，注明日期与接收地点。</div>
+  </article>
+
+  <article class="report">
+    <h3>首尔台冬季信号不错</h3>
+    <div class="meta">2025-11-02 收到 · 哈尔滨听友 · 7235 以外频点 9640 kHz · SINPO 55555</div>
+    <p>KBS 世界广播中文节目换到冬季频率后，晚上八点在哈尔滨信号非常稳定，几乎没有衰落。节目里《听友信箱》读了国内听友的来信，还寄了 QSL 卡，值得一听。</p>
+  </article>
+
+  <article class="report">
+    <h3>两年前录到的那段旋律</h3>
+    <div class="meta">2023-09-14 收到 · 乌鲁木齐听友 · 索尼 ICF-SW7600GR · 7235 kHz · SINPO 44343</div>
+    <p>翻旧录音翻到 2021 年秋天录的一段：早上六点，7235，一段没有台呼的乐声，七分钟整结束。今年九月我又守了三个早上，旋律和两年前录到的几乎一样，连中间停顿的位置都一样。电台的间隔信号一般会换曲子，这个好像从来没换过。</p>
+    <div class="reply"><b>站长回复：</b>感谢提供对比。已将此条并入 7235 kHz 的记录档案。该信号的出现时间、时长多年未变，与一般广播电台的编排习惯不符，暂无法解释。</div>
+  </article>
+
+  <article class="report">
+    <h3>成都清晨能收到 NHK</h3>
+    <div class="meta">2025-10-19 收到 · 成都听友 · 6190 kHz · SINPO 45444</div>
+    <p>早上六点半 NHK 华语广播在成都信号很好，新闻节目口齿清楚。天亮以后信号慢慢变弱，七点过后基本被邻频盖住了，清晨守听效果最佳。</p>
+  </article>
+
+  <article class="report">
+    <h3>西安听友的 31 米波段小结</h3>
+    <div class="meta">2025-09-28 收到 · 西安听友 · 9410 / 9525 kHz</div>
+    <p>入秋以后 31 米波段傍晚传播明显好转。中央广播电台台湾之声和中国之声在西安都能稳定收到，偶尔还能听见东南亚方向的电台串进来。建议新听友先从这个波段练起。</p>
+  </article>
+
+  <article class="report">
+    <h3>昆明雨季的底噪</h3>
+    <div class="meta">2025-08-11 收到 · 昆明听友 · 49 米波段</div>
+    <p>雨季雷电干扰严重，49 米波段晚上底噪抬得很高，弱信号基本听不清。等旱季再测一轮，到时候把数据补上。</p>
+  </article>
+</section>
+
+<hr style="width:62%;margin-left:0">
+
+<section id="terms">
+  <h2 class="h-terms">术 语 说 明</h2>
+  <dl class="terms">
+    <dt>SINPO</dt><dd>信号质量五级评分，依次为信号强度、干扰、噪声、传播衰落、总体评价，每项 1–5 分，5 分最佳。</dd>
+    <dt>台呼</dt><dd>电台在节目开始或整点播报的电台名称或呼号，是确认信号来源的主要依据。</dd>
+    <dt>间隔信号</dt><dd>电台在节目开始前反复播放的一小段音乐或音调，用于让听众找准频率。</dd>
+    <dt>米波段</dt><dd>按波长划分的短波频段，如 49 米、41 米、31 米等。波长越长，夜间传播越远。</dd>
+    <dt>QSL 卡</dt><dd>电台寄给听友的收听证明卡，听友寄去收听报告后，电台核实无误便会回寄。</dd>
+  </dl>
+</section>
+
+<section id="submit">
+  <h2 class="h-submit">投稿说明</h2>
+  <p class="indent">欢迎各地听友寄来收听报告。来信请注明：收听日期与时间、频率、电台名称、节目内容简述、接收地点、所用收音机与天线、SINPO 评分。如报告的是未识别信号，请尽量附上录音，并注明信号出现与消失的准确时刻。</p>
+  <p class="small">本站为业余维护，更新不定期。频率数据仅供收听参考，不保证与各电台实际播出完全一致。</p>
+</section>
+
+<p>&nbsp;</p>
+
+<section id="log">
+  <h2 class="h-log">&gt;&gt; 更新日志</h2>
+  <ul class="log">
+    <li><span class="d">2025-11-18</span>按冬季时刻表核对全部条目，更新 KBS、NHK 等电台的播出时间。</li>
+    <li><span class="d">2025-10-27</span>新增兰州听友关于 7235 kHz 的收听报告，并入该频点档案。</li>
+    <li><span class="d">2025-03-30</span>切换为夏季频率表，49 米波段部分条目暂时停用。</li>
+    <li><span class="d">2024-11-05</span>7235 kHz 未识别信号仍无法对应任何已登记电台，继续保留「待核实」标注。</li>
+    <li><span class="d">2023-09-15</span>新增乌鲁木齐听友报告：7235 kHz 乐声与 2021 年录音一致。</li>
+    <li><span class="d">2019-06-02</span>首次收到 7235 kHz 清晨无台呼乐声的报告，建档待查。</li>
+    <li><span class="d">2018-04-12</span>本站开通，首批收录频率 42 条。</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p>短波广播频率表 · 业余收听资料存档　© 2018–2025</p>
+  <p>本站数据来自公开广播时刻表与听友报告，仅供业余收听参考。</p>
+  <p>本站最佳浏览分辨率：1024×768</p>
+</footer>
+
+</div>
+
+<script>
+var ROWS = [
+  {f:5960, band:"49", t:"21:00–23:00", start:21, name:"中国之声", lang:"汉语普通话", site:"北京", note:"夜间覆盖华北", power:"100 kW", first:"2018-04-12", last:"2025-11-10"},
+  {f:6020, band:"49", t:"06:00–08:00", start:6, name:"中央人民广播电台 · 中国之声", lang:"汉语普通话", site:"北京", note:"清晨新闻节目", power:"100 kW", first:"2018-04-12", last:"2025-11-12"},
+  {f:6105, band:"49", t:"19:00–20:00", start:19, name:"中国国际广播电台", lang:"英语", site:"北京", note:"对东南亚方向", power:"500 kW", first:"2018-05-03", last:"2025-10-30"},
+  {f:6190, band:"49", t:"06:30–07:30", start:6.5, name:"NHK 日本国际广播", lang:"华语", site:"八俣（日本）", note:"清晨信号稳定", power:"300 kW", first:"2018-04-12", last:"2025-10-19"},
+  {f:7235, band:"41", t:"06:00–06:07", start:6, name:"（未识别）", lang:"—", site:"", note:"乐声，无台呼，待核实", power:"未知", first:"2019-06-02", last:"2025-10-26",
+   extra:"每日 06:00 准时出现，06:07 结束。无报时、无台呼、无语言内容，仅一段乐声。发射地点一栏多年空白：该频点在清晨时段无任何已登记电台，信号方向感异常，详见收听报告《清晨的 7235，又来了》。"},
+  {f:7255, band:"41", t:"07:00–09:00", start:7, name:"中央广播电台 · 台湾之声", lang:"汉语普通话", site:"台北", note:"晨间节目", power:"100 kW", first:"2018-06-21", last:"2025-11-08"},
+  {f:7325, band:"41", t:"18:00–19:00", start:18, name:"中国国际广播电台", lang:"日语", site:"北京", note:"对日本方向", power:"500 kW", first:"2018-04-12", last:"2025-10-25"},
+  {f:7410, band:"41", t:"22:00–23:00", start:22, name:"BBC 世界服务", lang:"英语", site:"新加坡转播", note:"夜间新闻", power:"250 kW", first:"2019-01-17", last:"2025-11-01"},
+  {f:9410, band:"31", t:"17:00–19:00", start:17, name:"中国之声", lang:"汉语普通话", site:"西安", note:"傍晚覆盖西北", power:"100 kW", first:"2018-04-12", last:"2025-09-28"},
+  {f:9525, band:"31", t:"06:00–07:00", start:6, name:"中央广播电台 · 台湾之声", lang:"汉语普通话", site:"台北", note:"清晨新闻", power:"100 kW", first:"2018-09-09", last:"2025-11-05"},
+  {f:9640, band:"31", t:"20:00–21:00", start:20, name:"KBS 世界广播", lang:"华语", site:"金堤（韩国）", note:"含《听友信箱》", power:"250 kW", first:"2018-04-12", last:"2025-11-02"},
+  {f:9745, band:"31", t:"13:00–14:00", start:13, name:"中国国际广播电台", lang:"俄语", site:"北京", note:"对中亚方向", power:"500 kW", first:"2020-02-14", last:"2025-08-20"},
+  {f:11710, band:"25", t:"08:00–10:00", start:8, name:"中国之声", lang:"汉语普通话", site:"北京", note:"上午覆盖全国", power:"100 kW", first:"2018-04-12", last:"2025-11-11"},
+  {f:11875, band:"25", t:"15:00–16:00", start:15, name:"NHK 日本国际广播", lang:"英语", site:"八俣（日本）", note:"下午节目", power:"300 kW", first:"2019-07-30", last:"2025-09-15"},
+  {f:12080, band:"25", t:"19:30–20:30", start:19.5, name:"美国之音", lang:"华语", site:"菲律宾转播", note:"晚间节目", power:"250 kW", first:"2018-11-02", last:"2025-10-12"},
+  {f:13610, band:"22", t:"10:00–11:00", start:10, name:"中国国际广播电台", lang:"法语", site:"北京", note:"对非洲方向", power:"500 kW", first:"2021-03-19", last:"2025-07-26"},
+  {f:13790, band:"22", t:"06:00–08:00", start:6, name:"中国之声", lang:"汉语普通话", site:"乌鲁木齐", note:"清晨覆盖西北", power:"100 kW", first:"2018-04-12", last:"2025-11-09"},
+  {f:15500, band:"19", t:"11:00–13:00", start:11, name:"中国国际广播电台", lang:"西班牙语", site:"北京", note:"对拉美方向", power:"500 kW", first:"2022-05-08", last:"2025-06-17"}
+];
+
+var tbody = document.getElementById('tbody');
+var countEl = document.getElementById('count');
+var emptyEl = document.getElementById('empty');
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+function render(list){
+  tbody.innerHTML = '';
+  list.forEach(function(r){
+    var tr = document.createElement('tr');
+    tr.className = 'row';
+    tr.setAttribute('tabindex','0');
+    tr.setAttribute('aria-expanded','false');
+    tr.innerHTML =
+      '<td class="freq" data-label="频率">' + r.f + '</td>' +
+      '<td class="time" data-label="时间">' + esc(r.t) + '</td>' +
+      '<td class="name" data-label="电台">' + esc(r.name) + '</td>' +
+      '<td class="lang" data-label="语言">' + esc(r.lang) + '</td>' +
+      '<td class="site" data-label="发射地点">' + (r.site ? esc(r.site) : '（空白）') + '</td>' +
+      '<td class="note" data-label="备注">' + esc(r.note) + '</td>';
+    var detail = document.createElement('tr');
+    detail.className = 'detail hidden';
+    detail.innerHTML = '<td colspan="6">' +
+      '<b>频率 / 波段：</b>' + r.f + ' kHz（' + r.band + ' 米波段）<br>' +
+      '<b>播出时间：</b>每日 ' + esc(r.t) + '（北京时间）<br>' +
+      '<b>登记电台：</b>' + (r.site ? esc(r.name) : '无登记记录') + '<br>' +
+      '<b>发射地点：</b>' + (r.site ? esc(r.site) : '（空白，未能确认）') + '<br>' +
+      '<b>发射功率：</b>' + esc(r.power) + '<br>' +
+      '<b>首次记录：</b>' + r.first + '　<b>最近记录：</b>' + r.last +
+      (r.extra ? '<br><b>档案备注：</b>' + esc(r.extra) : '') +
+      '</td>';
+    function toggle(){
+      var open = detail.classList.toggle('hidden') === false;
+      tr.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    tr.addEventListener('click', toggle);
+    tr.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); }
+    });
+    tbody.appendChild(tr);
+    tbody.appendChild(detail);
+  });
+  countEl.textContent = '共 ' + list.length + ' 条记录。点击一行展开详细档案。';
+  emptyEl.hidden = list.length !== 0;
+}
+
+function slotMatch(slot, start){
+  if(!slot) return true;
+  if(slot === 'morning') return start >= 5 && start < 8;
+  if(slot === 'day') return start >= 8 && start < 17;
+  if(slot === 'evening') return start >= 17 && start < 21;
+  if(slot === 'night') return start >= 21 || start < 5;
+  return true;
+}
+
+function applyFilter(){
+  var q = document.getElementById('q').value.trim().toLowerCase();
+  var band = document.getElementById('band').value;
+  var slot = document.getElementById('slot').value;
+  var list = ROWS.filter(function(r){
+    if(band && r.band !== band) return false;
+    if(!slotMatch(slot, r.start)) return false;
+    if(q){
+      var hay = (r.f + ' ' + r.t + ' ' + r.name + ' ' + r.lang + ' ' + r.site + ' ' + r.note).toLowerCase();
+      if(hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+  render(list);
+}
+
+document.getElementById('filters').addEventListener('submit', function(e){
+  e.preventDefault(); applyFilter();
+});
+document.getElementById('q').addEventListener('input', applyFilter);
+document.getElementById('band').addEventListener('change', applyFilter);
+document.getElementById('slot').addEventListener('change', applyFilter);
+document.getElementById('reset').addEventListener('click', function(){
+  document.getElementById('q').value = '';
+  document.getElementById('band').value = '';
+  document.getElementById('slot').value = '';
+  applyFilter();
+});
+Array.prototype.forEach.call(document.querySelectorAll('[data-band-link]'), function(a){
+  a.addEventListener('click', function(){
+    document.getElementById('band').value = a.getAttribute('data-band-link');
+    applyFilter();
+  });
+});
+
+render(ROWS);
+</script>
+</body>
+</html>

@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>【求鉴定】这张照片到底是在哪拍的？界桩编号查不到 - 高原行者论坛</title>
+<style>
+  * { box-sizing: border-box; }
+  html { background: #fff; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: #000;
+    font-family: SimSun, "Songti SC", "STSong", serif;
+    font-size: 15px;
+    line-height: 1.65;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  a { color: #000; }
+  a:visited { color: #000; }
+  button, input { font-family: inherit; color: #000; background: #fff; }
+  button { min-height: 36px; border: 1px solid #000; padding: 4px 14px; cursor: pointer; font-size: 14px; }
+  input { min-height: 36px; border: 1px solid #000; padding: 4px 8px; font-size: 14px; }
+  .wrap { width: 94%; max-width: 940px; margin: 10px auto 30px 3%; }
+  @media (min-width: 1000px) { .wrap { margin-left: auto; } }
+
+  .topbar { font-size: 13px; border-bottom: 1px solid #000; padding-bottom: 5px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+  .topbar .spacer { flex: 1; }
+  .topbar a { padding: 6px 2px; }
+  .site-name { font-size: 26px; font-weight: bold; letter-spacing: 2px; margin: 14px 0 0 6px; }
+  .site-sub { font-size: 13px; margin: 2px 0 10px 38px; }
+  .nav { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 3px 6px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 2px 18px; }
+  .nav a { padding: 7px 2px; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+
+  .notice { border: 1px solid #000; margin: 14px 0 0 0; padding: 7px 12px; font-size: 13.5px; width: 98%; }
+  .notice b { font-size: 14px; }
+  .crumb { font-size: 13px; margin: 16px 0 6px 2px; }
+  .crumb a { padding: 6px 1px; }
+
+  h1 { font-size: 21px; margin: 6px 0 4px 0; line-height: 1.45; }
+  .thread-meta { font-size: 13px; margin-bottom: 10px; }
+  .thread-meta span { margin-right: 18px; white-space: nowrap; }
+
+  .toolbar { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 8px 4px; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; font-size: 13.5px; margin-bottom: 0; }
+  .toolbar input { width: 150px; }
+  .toolbar .pages { margin-left: auto; }
+  .toolbar .pages a, .toolbar .pages b { padding: 8px 6px; display: inline-block; }
+  #tool-note { font-size: 13px; min-height: 1.4em; margin: 6px 2px; }
+
+  .post { border: 1px solid #000; border-top: none; display: flex; width: 100%; }
+  .post:first-of-type { border-top: 1px solid #000; }
+  .post.narrow { width: 99%; }
+  .who { width: 158px; flex: none; border-right: 1px solid #000; padding: 12px 10px; font-size: 13px; line-height: 1.55; }
+  .who .name { font-size: 15.5px; font-weight: bold; word-break: break-all; }
+  .who .name a { text-decoration: none; }
+  .who .name a:hover { text-decoration: underline; }
+  .avatar { width: 72px; height: 72px; border: 1px solid #000; margin: 8px 0 8px 4px; display: flex; align-items: center; justify-content: center; font-size: 26px; background: #fff; }
+  .avatar.small { width: 58px; height: 58px; font-size: 20px; margin-left: 14px; }
+  .who .lv { font-size: 12.5px; }
+  .body { flex: 1; min-width: 0; padding: 10px 16px 14px 18px; }
+  .floorline { font-size: 13px; border-bottom: 1px dashed #000; padding-bottom: 5px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 2px 16px; }
+  .floorline .fl { margin-left: auto; font-weight: bold; }
+  .content { font-size: 15.5px; }
+  .content p { margin: 0 0 10px 0; }
+  .content .big { font-size: 17.5px; }
+  .content .small { font-size: 13.5px; }
+  .quote { border: 1px solid #000; padding: 8px 12px; margin: 0 0 12px 10px; font-size: 14px; width: 92%; }
+  .quote .qhead { font-size: 12.5px; border-bottom: 1px dashed #000; padding-bottom: 3px; margin-bottom: 6px; }
+  .sig { border-top: 1px dashed #000; margin-top: 16px; padding-top: 6px; font-size: 13px; width: 86%; }
+  .edited { font-size: 12.5px; margin-top: 12px; }
+  .attach { border: 1px solid #000; width: 88%; margin: 12px 0 12px 6px; padding: 0; text-align: left; display: block; min-height: 36px; }
+  .attach .a-in { display: block; padding: 26px 14px 14px 14px; text-align: center; font-size: 14px; }
+  .attach .a-file { display: block; border-top: 1px dashed #000; padding: 7px 12px; font-size: 13px; font-family: Tahoma, sans-serif; }
+  #attach-note { font-size: 13px; margin: 4px 0 10px 8px; min-height: 1.3em; }
+  table.exif { border-collapse: collapse; margin: 8px 0 12px 8px; font-size: 13.5px; font-family: Tahoma, SimSun, sans-serif; }
+  table.exif td { border: 1px solid #000; padding: 4px 12px 4px 8px; }
+  table.exif td:first-child { font-weight: bold; white-space: nowrap; }
+  mark { background: #fff; color: #000; outline: 1px solid #000; outline-offset: 1px; font-weight: bold; }
+  .hidden-post { display: none; }
+
+  .locked { border: 1px solid #000; margin-top: 18px; padding: 10px 14px; font-size: 14px; width: 97%; }
+  .replybox { margin-top: 14px; font-size: 14px; }
+  .replybox textarea { width: 96%; height: 74px; border: 1px solid #000; background: #fff; color: #000; font-family: inherit; font-size: 14px; padding: 8px; }
+  .related { margin-top: 26px; font-size: 14px; }
+  .related h2 { font-size: 16px; border-bottom: 1px solid #000; padding-bottom: 4px; width: 92%; }
+  .related li { margin-bottom: 5px; }
+  .related a { padding: 5px 1px; display: inline-block; }
+
+  footer { border-top: 1px solid #000; margin-top: 34px; padding-top: 10px; font-size: 12.5px; line-height: 1.8; }
+  footer a { padding: 5px 1px; }
+
+  @media (max-width: 640px) {
+    .wrap { width: 96%; margin-left: 2%; }
+    .site-name { font-size: 22px; margin-left: 2px; }
+    .site-sub { margin-left: 10px; }
+    .post { flex-direction: column; }
+    .who { width: 100%; border-right: none; border-bottom: 1px dashed #000; padding: 9px 12px; display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: center; }
+    .avatar, .avatar.small { width: 40px; height: 40px; font-size: 17px; margin: 0; }
+    .who .detail { display: none; }
+    .body { padding: 10px 13px 13px 13px; }
+    .quote, .attach, .sig { width: 100%; margin-left: 0; }
+    .toolbar .pages { margin-left: 0; }
+    table.exif { margin-left: 0; width: 100%; }
+    table.exif td { padding: 4px 7px; word-break: break-all; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <span>欢迎您，游客</span>
+    <a href="#" data-dead>登录</a><a href="#" data-dead>注册</a>
+    <span class="spacer"></span>
+    <a href="#" data-dead>设为首页</a><a href="#" data-dead>加入收藏</a><a href="#" data-dead>联系我们</a>
+  </div>
+
+  <div class="site-name">高原行者论坛</div>
+  <div class="site-sub">—— 走过的地方，都算数 （论坛存档镜像，数据截至2020年1月）</div>
+
+  <nav class="nav">
+    <a href="#" data-dead>首页</a>
+    <a href="#" data-dead>路线交流</a>
+    <a href="#" data-dead>装备讨论</a>
+    <a href="#" data-dead>摄影版</a>
+    <a href="#" data-dead>拼车拼队</a>
+    <a href="#" data-dead>二手市场</a>
+    <a href="#" data-dead>搜索</a>
+    <a href="#" data-dead>会员列表</a>
+  </nav>
+
+  <div class="notice">
+    <b>【公告】</b>2019年春节期间论坛服务器维护，图片附件可能无法显示，请大家谅解。另：拼车版广告帖一律删帖处理，不要再发了！！<br>
+    <span style="font-size:12.5px">（本公告发布于2019-01-28，一直未撤下）</span>
+  </div>
+
+  <div class="crumb"><a href="#" data-dead>首页</a> &gt; <a href="#" data-dead>路线交流</a> &gt; <a href="#" data-dead>高原徒步</a> &gt; 本帖</div>
+
+  <h1>【求鉴定】这张照片到底是在哪拍的？界桩编号查不到</h1>
+  <div class="thread-meta">
+    <span>查看：<b>18437</b></span><span>回复：<b>46</b></span><span>本帖已被锁定存档</span>
+  </div>
+
+  <div class="toolbar">
+    <button type="button" id="only-op">只看楼主</button>
+    <label>帖内搜索 <input type="text" id="q" placeholder="输入关键词"></label>
+    <button type="button" id="do-search">搜索</button>
+    <span class="pages">页码：<b>1</b><a href="#" data-page>2</a><a href="#" data-page>3</a></span>
+  </div>
+  <div id="tool-note" aria-live="polite"></div>
+
+  <div id="posts">
+
+  <article class="post" data-op="1">
+    <div class="who">
+      <div class="name"><a href="#" data-dead>风尘仆仆2016</a></div>
+      <div class="avatar">风</div>
+      <div class="lv">中级会员</div>
+      <div class="detail">注册：2016-04-11<br>帖子：312<br>来自：成都</div>
+    </div>
+    <div class="body">
+      <div class="floorline"><span>发表于 2019-7-13 22:31</span><span class="fl">1楼</span></div>
+      <div class="content">
+        <p>上周走羌塘南线，回来整理照片，有一张怎么都对不上位置，发上来请大神鉴定一下。</p>
+        <p>照片左下角有一根界桩，上面写的编号是 <b>K-163</b>。我查了地图和以前的轨迹，这条线上界桩只到 K-98，根本没有163这个号。问了同队的，也都说没见过这根桩子。</p>
+        <button type="button" class="attach" id="attach-btn" aria-describedby="attach-note">
+          <span class="a-in">［ 图片附件 ］<br><span style="font-size:12.5px">点击查看</span></span>
+          <span class="a-file">DSC_0417.jpg (2.31 MB, 下载次数: 517)</span>
+        </button>
+        <div id="attach-note" aria-live="polite"></div>
+        <p>还有右边那群藏羚羊，我连拍了三张，三张里羊的位置一模一样，一只都没动过。是不是我相机出问题了？求懂的说说，这到底是哪。</p>
+        <p class="small">（图是原图直出，没修过，勿喷构图）</p>
+      </div>
+      <div class="sig">签名：走路的人，心里都有光。</div>
+    </div>
+  </article>
+
+  <article class="post narrow">
+    <div class="who">
+      <div class="name"><a href="#" data-dead>老驴阿强</a></div>
+      <div class="avatar small">强</div>
+      <div class="lv">论坛元老</div>
+      <div class="detail">注册：2011-09-02<br>帖子：8941<br>来自：拉萨</div>
+    </div>
+    <div class="body">
+      <div class="floorline"><span>发表于 2019-7-13 22:47</span><span class="fl">2楼</span></div>
+      <div class="content">
+        <p>楼主你看错了吧，那是公路里程桩，K163是公里数，不是界桩编号。这条线我走了四遍，没有什么163。</p>
+        <p>放大看桩子上的字，K和163中间有个点没有？拍糊了而已，别自己吓自己。</p>
+      </div>
+      <div class="sig">签名：装备不在贵，够用就行。</div>
+    </div>
+  </article>
+
+  <article class="post">
+    <div class="who">
+      <div class="name"><a href="#" data-dead>藏地小白兔</a></div>
+      <div class="avatar">兔</div>
+      <div class="lv">初级会员</div>
+      <div class="detail">注册：2019-02-19<br>帖子：47<br>来自：西安</div>
+    </div>
+    <div class="body">
+      <div class="floorline"><span>发表于 2019-7-13 23:05</span><span class="fl">3楼</span></div>
+      <div class="content">
+        <p>羊好可爱！！一共多少只啊，我数了半天数不清，好像都朝着镜头在看，整整齐齐的，像在排队拍照一样哈哈哈</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="post narrow">
+    <div class="who">
+      <div class="name"><a href="#" data-dead>GPS轨迹君</a></div>
+      <div class="avatar small">G</div>
+      <div class="lv">高级会员</div>
+      <div class="detail">注册：2014-06-30<br>帖子：2206<br>来自：昆明</div>
+    </div>
+    <div class="body">
+      <div class="floorline"><span>发表于 2019-7-13 23:41</span><span class="fl">4楼</span></div>
+      <div class="content">
+        <p>我把原图下载下来看了EXIF，有点不对劲，大家自己看：</p>
+        <table class="exif">
+          <tr><td>拍摄时间</td><td>2019-07-11 06:00:00</td></tr>
+          <tr><td>GPS坐标</td><td>0.000000, 0.000000</td></tr>
+          <tr><td>海拔</td><td>—（无数据）</td></tr>
+          <tr><td>相机型号</td><td>NIKON D750</td></tr>
+        </table>
+        <p>时间正好卡在06:00:00，一秒不差。坐标是0,0，等于没定位。还有影子——早上六点太阳在东边，影子应该朝西，你这张图里桩子的影子是朝东的。这要么是傍晚拍的，要么……反正对不上。</p>
+      </div>
+      <div class="sig">签名：轨迹不会说谎，人会。</div>
+    </div>
+  </article>
+
+  <article class="post" data-op="1">
+    <div class="who">
+      <div class="name"><a href="#" data-dead>风尘仆仆2016</a></div>
+      <div class="avatar">风</div>
+      <div class="lv">中级会员</div>
+      <div class="detail">注册：2016-04-11<br>帖子：312<br>来自：成都</div>
+    </div>
+    <div class="body">
+      <div class="floorline"><span>发表于 2019-7-14 00:12</span><span class="fl">5楼</span></div>
+      <div class="content">
+        <div class="quote">
+          <div class="qhead">引用 老驴阿强 发表于 2019-7-13 22:47</div>
+          放大看桩子上的字，K和163中间有个点没有？
+        </div>
+        <p class="big">没有点。我放大到400%看了，就是 K-163，中间是一道横杠，刻得很清楚。</p>
+        <p>羊我数过了，<b>23只</b>。三张连拍间隔大概两秒，23只羊的位置、朝向全都一样，连耳朵都没动。野生的藏羚羊见人就跑，不可能站成这样让我拍。</p>
+        <p>还有，我那天早上根本没起那么早。营地的人都可以作证，我们是七点半才拔营的。06:00这个时间我解释不了。</p>
+      </div>
+      <div class="edited">本帖最后由 风尘仆仆2016 于 2019-7-14 00:19 编辑</div>
+      <div class="sig">签名：走路的人，心里都有光。</div>
+    </div>
+  </article>
+
+  <article class="post narrow">
+    <div class="who">
+      <div class="name"><a href="#" data-dead>高原的风</a></div>
+      <div class="avatar small">风</div>
+      <div class="lv">中级会员</div>
+      <div class="detail">注册：2015-11-08<br>帖子：689<br>来自：西宁</div>
+    </div>
+    <div class="body">
+      <div class="floorline"><span>发表于 2019-7-14 08:26</span><span class="fl">6楼</span></div>
+      <div class="content">
+        <p>说句公道话，草甸上开的那种小黄花，七月中旬早就谢了，一般是五六月开。楼主你这照片要么不是七月拍的，要么不是在这条线上拍的。</p>
+        <p>我以经把图存下来了，慢慢研究。</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="post">
+    <div class="who">
+      <div class="name"><a href="#" data-dead>真相只有一个</a></div>
+      <div class="avatar">真</div>
+      <div class="lv">初级会员</div>
+      <div class="detail">注册：2018-12-01<br>帖子：129<br>来自：北京</div>
+    </div>
+    <div class="body">
+      <div class="floorline"><span>发表于 2019-7-14 09:03</span><span class="fl">7楼</span></div>
+      <div class="content">
+        <p>明显是P的啊。23只羊间距都差不多，姿势也差不多，复制粘贴的吧。EXIF时间也能改，06:00:00这种整点时间，一看就是手动改的。楼主编故事引流呢，大家散了吧。</p>
+      </div>
+      <div class="sig">签名：不信谣，不传谣。</div>
+    </div>
+  </article>
+
+  <article class="post narrow">
+    <div class="who">
+      <div class="name"><a href="#" data-dead>老驴阿强</a></div>
+      <div class="avatar small">强</div>
+      <div class="lv">论坛元老</div>
+      <div class="detail">注册：2011-09-02<br>帖子：8941<br>来自：拉萨</div>
+    </div>
+    <div class="body">
+      <div class="floorline"><span>发表于 2019-7-14 10:37</span><span class="fl">8楼</span></div>
+      <div class="content">
+        <div class="quote">
+          <div class="qhead">引用 真相只有一个 发表于 2019-7-14 09:03</div>
+          明显是P的啊。23只羊间距都差不多……
+        </div>
+        <p>你懂个啥。P图的人会把桩子P成一个查不到的编号？会把影子方向P反？楼主我认识，线下一起走过，不是那种人。</p>
+        <p>我刚打电话问了在保护站工作的朋友，他说K字头的桩子这条线上确实只编到98。163这个号，他也没听说过，让我把照片发给他看看。</p>
+      </div>
+      <div class="sig">签名：装备不在贵，够用就行。</div>
+    </div>
+  </article>
+
+  <article class="post">
+    <div class="who">
+      <div class="name"><a href="#" data-dead>夜空中最亮的星</a></div>
+      <div class="avatar">星</div>
+      <div class="lv">高级会员</div>
+      <div class="detail">注册：2013-03-17<br>帖子：3102<br>来自：乌鲁木齐</div>
+    </div>
+    <div class="body">
+      <div class="floorline"><span>发表于 2019-7-14 15:52</span><span class="fl">9楼</span></div>
+      <div class="content">
+        <p>插一句。照片远处山脊线上面，有一小片金色的反光，看着像水面，又像什么东西在发光。放大以后是糊的。楼主你现场看到过吗？那个方向按地图应该是干河谷，没有湖。</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="post" data-op="1">
+    <div class="who">
+      <div class="name"><a href="#" data-dead>风尘仆仆2016</a></div>
+      <div class="avatar">风</div>
+      <div class="lv">中级会员</div>
+      <div class="detail">注册：2016-04-11<br>帖子：312<br>来自：成都</div>
+    </div>
+    <div class="body">
+      <div class="floorline"><span>发表于 2019-7-14 21:16</span><span class="fl">10楼</span></div>
+      <div class="content">
+        <p>金色反光我现场没注意，回来才在照片上看到的。</p>
+        <p>这样吧，我明天一早再去一趟那个位置，<b>06:00整</b>在原地拍一张对比图，看看桩子还在不在、羊还在不在。拍完回来发帖，大家等我消息。</p>
+        <p>要是桩子不在了……那就更说不清了。</p>
+      </div>
+      <div class="sig">签名：走路的人，心里都有光。</div>
+    </div>
+  </article>
+
+  <article class="post narrow">
+    <div class="who">
+      <div class="name"><a href="#" data-dead>藏地小白兔</a></div>
+      <div class="avatar small">兔</div>
+      <div class="lv">初级会员</div>
+      <div class="detail">注册：2019-02-19<br>帖子：47<br>来自：西安</div>
+    </div>
+    <div class="body">
+      <div class="floorline"><span>发表于 2019-7-15 19:44</span><span class="fl">11楼</span></div>
+      <div class="content">
+        <p>楼主呢？对比图拍到了吗？等了一天了，在线等，挺急的</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="post">
+    <div class="who">
+      <div class="name"><a href="#" data-dead>老驴阿强</a></div>
+      <div class="avatar">强</div>
+      <div class="lv">论坛元老</div>
+      <div class="detail">注册：2011-09-02<br>帖子：8941<br>来自：拉萨</div>
+    </div>
+    <div class="body">
+      <div class="floorline"><span>发表于 2019-7-22 20:08</span><span class="fl">12楼</span></div>
+      <div class="content">
+        <p>一个星期了，楼主私信也不回，电话也打不通。他同队的人说他14号晚上就离队了，说是第二天一早要去拍什么对比图，之后就联系不上了。</p>
+        <p>谁有他的消息，麻烦在帖子里说一声。</p>
+      </div>
+      <div class="sig">签名：装备不在贵，够用就行。</div>
+    </div>
+  </article>
+
+  <article class="post narrow">
+    <div class="who">
+      <div class="name"><a href="#" data-dead>GPS轨迹君</a></div>
+      <div class="avatar small">G</div>
+      <div class="lv">高级会员</div>
+      <div class="detail">注册：2014-06-30<br>帖子：2206<br>来自：昆明</div>
+    </div>
+    <div class="body">
+      <div class="floorline"><span>发表于 2019-8-30 23:17</span><span class="fl">13楼</span></div>
+      <div class="content">
+        <p>翻到这个帖子，楼主还是没上线。我把那张照片又看了一遍，桩子、羊、影子、时间，没有一样是对的。</p>
+        <p>也许他拍到的根本就不是这个季节、这个地方的东西。多的不说了，希望人没事。</p>
+      </div>
+      <div class="sig">签名：轨迹不会说谎，人会。</div>
+    </div>
+  </article>
+
+  <article class="post">
+    <div class="who">
+      <div class="name"><a href="#" data-dead>版主-山外山</a></div>
+      <div class="avatar">山</div>
+      <div class="lv">版主</div>
+      <div class="detail">注册：2010-05-21<br>帖子：12047<br>来自：论坛管理组</div>
+    </div>
+    <div class="body">
+      <div class="floorline"><span>发表于 2020-1-3 09:00</span><span class="fl">14楼</span></div>
+      <div class="content">
+        <p>【版主提示】本帖讨论已偏离路线交流主题，且楼主长期未回复，现予以锁定存档，请勿再顶帖、私信询问。</p>
+        <p>经后台核查，楼主账号最后登录时间为 <b>2019-07-15 05:58</b>，此后再无登录记录。附件原图因服务器迁移未能保留，仅存文字记录。</p>
+        <p class="small">如有楼主本人消息，请联系管理组解锁。</p>
+      </div>
+    </div>
+  </article>
+
+  </div>
+
+  <div class="locked">本帖已被锁定，无法回复。（存档镜像：第1页 / 共3页，第2、3页未保存）</div>
+
+  <div class="replybox">
+    <label for="reply">快速回复（已锁定）</label><br>
+    <textarea id="reply" disabled placeholder="您需要登录后才可以回帖"></textarea><br>
+    <button type="button" disabled>发表回复</button>
+  </div>
+
+  <div class="related">
+    <h2>相关帖子</h2>
+    <ul>
+      <li><a href="#" data-dead>羌塘南线2019年7月路况汇总（持续更新）</a> <span style="font-size:12.5px">2019-07-20</span></li>
+      <li><a href="#" data-dead>求推荐靠谱的GPS轨迹记录软件</a> <span style="font-size:12.5px">2019-06-11</span></li>
+      <li><a href="#" data-dead>【置顶】高原徒步安全须知（新人必看）</a> <span style="font-size:12.5px">2018-03-02</span></li>
+      <li><a href="#" data-dead>有人在保护站附近丢过相机吗？</a> <span style="font-size:12.5px">2019-08-05</span></li>
+    </ul>
+  </div>
+
+  <footer>
+    高原行者论坛 版权所有 © 2010-2020<br>
+    建议使用 IE 8.0 以上浏览器，1024×768 分辨率浏览本站 | <a href="#" data-dead>关于我们</a> | <a href="#" data-dead>广告投放</a> | <a href="#" data-dead>友情链接</a><br>
+    备案信息已过期，待更新。您是第 00918437 位访客。页面执行时间 0.041 秒。
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var note = document.getElementById('tool-note');
+  var posts = Array.prototype.slice.call(document.querySelectorAll('#posts .post'));
+
+  // Dead archive links: stay on page, explain in place.
+  document.querySelectorAll('[data-dead]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      note.textContent = '存档镜像：该链接指向的页面未保存。';
+    });
+  });
+  document.querySelectorAll('[data-page]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      note.textContent = '存档仅保存第1页，第' + a.textContent + '页未保存。';
+    });
+  });
+
+  // Attachment: original photo was not kept in the archive.
+  var attachBtn = document.getElementById('attach-btn');
+  var attachNote = document.getElementById('attach-note');
+  attachBtn.addEventListener('click', function () {
+    attachNote.textContent = '附件 DSC_0417.jpg 未能保留：服务器迁移时原图丢失，仅存帖内文字与EXIF记录。';
+  });
+
+  // Only-OP filter.
+  var onlyOp = document.getElementById('only-op');
+  var filtering = false;
+  onlyOp.addEventListener('click', function () {
+    filtering = !filtering;
+    posts.forEach(function (p) {
+      if (filtering && p.getAttribute('data-op') !== '1') p.classList.add('hidden-post');
+      else p.classList.remove('hidden-post');
+    });
+    onlyOp.textContent = filtering ? '显示全部回复' : '只看楼主';
+    note.textContent = filtering ? '正在只看楼主（共3帖）。' : '';
+  });
+
+  // In-thread search with highlight.
+  var q = document.getElementById('q');
+  function clearMarks() {
+    document.querySelectorAll('mark').forEach(function (m) {
+      m.parentNode.replaceChild(document.createTextNode(m.textContent), m);
+    });
+    document.getElementById('posts').normalize();
+  }
+  function search() {
+    clearMarks();
+    var term = q.value.trim();
+    if (!term) { note.textContent = ''; return; }
+    var count = 0;
+    posts.forEach(function (p) {
+      var walker = document.createTreeWalker(p.querySelector('.content'), NodeFilter.SHOW_TEXT, null);
+      var nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function (node) {
+        var idx = node.nodeValue.indexOf(term);
+        while (idx !== -1) {
+          var after = node.splitText(idx);
+          after.splitText(term.length);
+          var mark = document.createElement('mark');
+          mark.textContent = after.nodeValue;
+          after.parentNode.replaceChild(mark, after);
+          count++;
+          node = mark.nextSibling;
+          if (!node) break;
+          idx = node.nodeValue.indexOf(term);
+        }
+      });
+    });
+    note.textContent = count ? ('在本页找到 ' + count + ' 处“' + term + '”。') : ('在本页未找到“' + term + '”。');
+  }
+  document.getElementById('do-search').addEventListener('click', search);
+  q.addEventListener('keydown', function (e) { if (e.key === 'Enter') search(); });
+})();
+</script>
+</body>
+</html>

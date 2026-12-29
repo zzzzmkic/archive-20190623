@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>民航时刻表历史存档 - 航班时刻表查询</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      /* 个人站，2009年建，2011年改过一次版，后来就没怎么动过了 */
+      body {
+        margin: 0;
+        background: #fff;
+        color: #000;
+        font-family: "SimSun", "宋体", serif;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      a { color: #000; }
+      a:hover { text-decoration: none; }
+      ::placeholder { color: #000; }
+      button, input, select { font: inherit; color: #000; background: #fff; }
+      :focus-visible { outline: 1px dotted #000; outline-offset: 2px; }
+      .wrap { max-width: 963px; margin: 0 auto; padding: 0 14px 0 31px; background: #fff; min-height: 100vh; }
+
+      .topbar {
+        display: flex; justify-content: space-between; gap: 9px; flex-wrap: wrap;
+        padding: 7px 2px 5px 4px; font-size: 12px;
+        border-bottom: 1px dotted #000;
+      }
+      .topbar nav { display: flex; gap: 7px; flex-wrap: wrap; }
+      .topbar a { display: inline-flex; align-items: center; min-height: 28px; }
+      .topbar .sep { align-self: center; }
+
+      header.banner { padding: 21px 0 4px 47px; }
+      header.banner h1 {
+        margin: 0;
+        font-family: "SimHei", "黑体", sans-serif;
+        font-size: 29px; letter-spacing: 7px; font-weight: 700; line-height: 1.25;
+      }
+      header.banner .en {
+        margin: 3px 0 0 131px; font-family: "Times New Roman", serif;
+        font-size: 12px; letter-spacing: 1px;
+      }
+      header.banner .sub { margin: 15px 0 0 9px; font-size: 13px; }
+      header.banner .sub b { font-size: 14px; }
+
+      nav.mainnav {
+        text-align: center;
+        border-top: 1px solid #000;
+        border-bottom: 3px double #000;
+        padding: 8px 0 7px; margin-top: 13px;
+        font-size: 14px;
+      }
+      nav.mainnav a {
+        color: #000; padding: 6px 7px; text-decoration: none;
+        display: inline-flex; align-items: center; min-height: 32px;
+      }
+      nav.mainnav a:hover { text-decoration: underline; }
+      nav.mainnav a.cur { font-weight: 700; text-decoration: underline; }
+      nav.mainnav .bar { font-size: 12px; }
+
+      .notice { font-size: 12px; padding: 6px 0 5px 3px; border-bottom: 1px dotted #000; }
+      .notice marquee { vertical-align: middle; }
+      .crumb { padding: 9px 0 0 23px; font-size: 12px; }
+      .crumb u { text-decoration: underline; }
+
+      .layout { display: grid; grid-template-columns: 177px 1fr; gap: 26px; align-items: start; margin-top: 11px; }
+      aside { padding: 3px 0 20px 2px; }
+      main { padding: 0 3px 26px 0; min-width: 0; }
+
+      .box { border: 1px solid #000; margin-bottom: 18px; }
+      .box:nth-child(2) { margin-bottom: 31px; margin-left: 6px; }
+      .box:nth-child(3) { margin-bottom: 13px; }
+      .box:nth-child(4) { margin-left: 11px; margin-bottom: 24px; }
+      .box:nth-child(5) { margin-bottom: 9px; }
+      .box > h3 {
+        margin: 0; padding: 5px 8px 4px;
+        font-family: "SimHei", "黑体", sans-serif;
+        font-size: 13px; font-weight: 700;
+        border-bottom: 1px solid #000;
+      }
+      .box:nth-child(2) > h3 { font-size: 14px; padding-left: 13px; }
+      .box:nth-child(4) > h3 { font-size: 12px; }
+      .box .inner { padding: 9px 9px 11px 7px; }
+      .box:nth-child(2) .inner { padding: 7px 6px 13px 12px; }
+
+      .yearlist { list-style: none; margin: 0; padding: 6px 4px 8px 3px; }
+      .yearlist button {
+        width: 100%; display: flex; justify-content: space-between; align-items: center;
+        background: #fff; border: 0; padding: 3px 5px 3px 12px; font-size: 13px;
+        cursor: pointer; text-align: left; min-height: 30px;
+        font-family: "SimSun", "宋体", serif;
+      }
+      .yearlist li:nth-child(2) button { font-weight: 700; font-size: 14px; }
+      .yearlist li:nth-child(7) button { padding-left: 19px; }
+      .yearlist li:nth-child(12) button { font-size: 12px; }
+      .yearlist button:hover { text-decoration: underline; }
+      .yearlist button.cur { font-weight: 700; text-decoration: underline; }
+      .yearlist .cnt { font-size: 12px; font-family: "Times New Roman", serif; }
+
+      .side-note { font-size: 12px; line-height: 1.75; }
+      .side-note p { margin: 0 0 9px; text-indent: 2em; }
+      .side-note p:last-child { margin-bottom: 2px; text-indent: 0; margin-left: 14px; }
+      .counter { font-size: 12px; text-align: center; line-height: 1.9; }
+      .counter b {
+        font-family: "Times New Roman", serif; letter-spacing: 3px; font-weight: 700;
+        border: 1px solid #000; padding: 1px 4px 1px 7px; font-size: 14px;
+      }
+      .friend { font-size: 12px; line-height: 2; }
+      .friend a { text-decoration: underline; }
+      .friend a.dead { text-decoration: line-through; }
+      .friend span { font-size: 12px; }
+
+      .query { border: 1px solid #000; padding: 14px 19px 16px 12px; margin: 2px 0 17px 5px; }
+      .query h2 {
+        margin: 0 0 12px 4px; font-family: "SimHei", "黑体", sans-serif;
+        font-size: 16px; border-bottom: 1px dotted #000; padding-bottom: 7px;
+      }
+      .query h2 span { font-family: "SimSun", "宋体", serif; font-size: 12px; font-weight: 400; margin-left: 17px; }
+      .qgrid { display: grid; grid-template-columns: 1.18fr 0.86fr 1.31fr; gap: 14px 21px; }
+      .qgrid label { display: block; font-size: 12px; }
+      .qgrid label:nth-child(2) { margin-top: 3px; }
+      .qgrid label:nth-child(5) { margin-left: 9px; }
+      .qgrid select, .qgrid input {
+        width: 100%; margin-top: 4px; padding: 4px 5px; font-size: 13px;
+        border: 1px solid #000; border-radius: 0; font-family: "SimSun", "宋体", serif;
+      }
+      .qgrid label:nth-child(3) input { width: 93%; }
+      .qgrid label:nth-child(4) select { width: 88%; }
+      .qbtns { display: flex; gap: 9px; margin: 16px 0 0 61px; flex-wrap: wrap; align-items: center; }
+      .btn {
+        font-size: 14px; padding: 5px 27px; cursor: pointer; border-radius: 0;
+        border: 1px solid #000; background: #fff; color: #000;
+        font-family: "SimSun", "宋体", serif;
+      }
+      .btn.plain { font-size: 12px; padding: 4px 13px; margin-top: 3px; }
+      .btn:hover { text-decoration: underline; }
+      .qhint { font-size: 12px; }
+
+      .resultbar {
+        display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        align-items: center; margin: 0 7px 7px 13px; font-size: 13px;
+      }
+      .resultbar #resultPage { font-size: 12px; }
+
+      table.flights { width: 100%; border-collapse: collapse; border: 1px solid #000; font-size: 12.5px; }
+      table.flights th {
+        padding: 7px 4px 6px; text-align: center;
+        border: 1px solid #000;
+        white-space: nowrap; font-weight: 700;
+        font-family: "SimHei", "黑体", sans-serif; font-size: 12.5px;
+      }
+      table.flights th.sortable { cursor: pointer; user-select: none; }
+      table.flights th.sortable:hover { text-decoration: underline; }
+      table.flights td { padding: 5px 6px 6px 5px; border: 1px solid #000; vertical-align: middle; }
+      table.flights td:nth-child(2) { font-size: 12px; }
+      table.flights td:nth-child(7),
+      table.flights td:nth-child(8),
+      table.flights td:nth-child(10) { text-align: center; }
+      table.flights tbody tr { cursor: pointer; }
+      table.flights tbody tr:hover td { text-decoration: underline; }
+      td.fno { font-family: "Times New Roman", serif; font-weight: 700; white-space: nowrap; font-size: 13.5px; }
+      td.time { font-family: "Times New Roman", serif; white-space: nowrap; text-align: center; }
+      td .code { font-family: "Times New Roman", serif; font-size: 12px; }
+      .st { white-space: nowrap; }
+      .empty { padding: 41px 16px 29px 53px; font-size: 13px; }
+
+      .pager { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin: 13px 0 0 19px; font-size: 13px; }
+      .pager button {
+        font-size: 13px; min-width: 32px; padding: 4px 7px; cursor: pointer;
+        border: 0; background: #fff; color: #000; border-radius: 0;
+        font-family: "SimSun", "宋体", serif; text-decoration: underline;
+      }
+      .pager button:hover:not(:disabled) { text-decoration: none; font-weight: 700; }
+      .pager button.cur { font-weight: 700; text-decoration: none; }
+      .pager button.cur::before { content: "["; }
+      .pager button.cur::after { content: "]"; }
+      .pager button:disabled { cursor: default; text-decoration: line-through; }
+      .pager .pinfo { margin-left: 11px; font-size: 12px; }
+
+      hr.old { border: 0; border-top: 1px solid #000; margin: 34px 0 0 0; width: 74%; }
+      hr.old2 { border: 0; border-top: 1px dotted #000; margin: 27px 41px 0 0; }
+
+      section.block { margin-top: 29px; }
+      section.block > h2 {
+        font-family: "SimHei", "黑体", sans-serif;
+        border-bottom: 1px solid #000; padding-bottom: 6px; margin: 0 0 13px;
+      }
+      #codes { margin-left: 8px; }
+      #codes > h2 { font-size: 15px; margin-right: 37px; }
+      #changelog { margin-top: 41px; }
+      #changelog > h2 { font-size: 16px; border-bottom: 3px double #000; }
+      #about { margin: 23px 19px 0 3px; }
+      #about > h2 { font-size: 14px; margin-left: 23px; margin-right: 61px; }
+
+      .codetabs { display: flex; gap: 23px; margin: 0 0 11px 17px; flex-wrap: wrap; }
+      .codetabs button {
+        font-size: 13px; padding: 5px 2px; cursor: pointer;
+        border: 0; background: #fff; color: #000;
+        font-family: "SimSun", "宋体", serif; text-decoration: underline;
+      }
+      .codetabs button#tabAirline { font-size: 12px; margin-top: 2px; }
+      .codetabs button:hover { text-decoration: none; }
+      .codetabs button.cur { font-weight: 700; text-decoration: none; }
+      .codetabs button.cur::before { content: "【"; }
+      .codetabs button.cur::after { content: "】"; }
+      .codesearch { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 13px 5px; align-items: center; }
+      .codesearch input {
+        flex: 0 1 263px; padding: 5px 7px; font-size: 13px;
+        border: 1px solid #000; border-radius: 0; font-family: "SimSun", "宋体", serif;
+      }
+      .codesearch .btn { font-size: 13px; padding: 4px 19px; }
+      .codesearch .btn.plain { margin-top: 0; }
+      .codegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(171px, 1fr)); margin-left: 11px; }
+      .codegrid div { padding: 6px 8px 7px 13px; border-bottom: 1px dotted #000; font-size: 12.5px; }
+      .codegrid div:nth-child(4n) { padding-left: 4px; }
+      .codegrid b { font-family: "Times New Roman", serif; margin-right: 9px; font-size: 13px; }
+      .codegrid .nomatch { grid-column: 1 / -1; padding: 27px 10px 19px 44px; }
+      .backtop { text-align: right; font-size: 12px; margin-top: 9px; margin-right: 27px; }
+
+      .changelog { list-style: none; margin: 0 0 0 7px; padding: 0; font-size: 13px; }
+      .changelog li { padding: 7px 2px 6px 5px; border-bottom: 1px dotted #000; display: flex; gap: 17px; flex-wrap: wrap; }
+      .changelog li:nth-child(3) { padding-left: 21px; font-size: 12.5px; }
+      .changelog li:nth-child(6) { padding-top: 11px; }
+      .changelog time { font-family: "Times New Roman", serif; white-space: nowrap; }
+      .about p { margin: 0 0 11px; text-indent: 2em; line-height: 1.95; font-size: 13.5px; }
+      .about p:nth-child(3) { text-indent: 0; margin-left: 19px; font-size: 13px; }
+      .about .fine { font-size: 12px; text-indent: 0; margin-left: 47px; }
+
+      footer {
+        border-top: 3px double #000;
+        font-size: 12px; text-align: center; padding: 15px 20px 34px 9px; line-height: 2.05;
+        margin-top: 43px;
+      }
+      footer .leftline { text-align: left; margin-left: 83px; }
+      footer .times { font-family: "Times New Roman", serif; }
+
+      .mask {
+        position: fixed; inset: 0; background: #fff; display: none;
+        align-items: flex-start; justify-content: center; padding: 31px 14px; z-index: 50; overflow-y: auto;
+      }
+      .mask.open { display: flex; }
+      .dialog { background: #fff; width: 100%; max-width: 643px; border: 1px solid #000; padding: 0 17px 9px 13px; }
+      .dialog .dhead {
+        display: flex; justify-content: space-between; align-items: center;
+        border-bottom: 1px solid #000; padding: 11px 2px 8px;
+      }
+      .dialog .dhead h3 { margin: 0; font-size: 15px; font-family: "SimHei", "黑体", sans-serif; }
+      .dialog .dhead button {
+        background: #fff; border: 0; color: #000; text-decoration: underline;
+        min-width: 52px; height: 36px; cursor: pointer; font-size: 13px;
+        font-family: "SimSun", "宋体", serif;
+      }
+      .dialog .dbody { padding: 13px 2px 17px; }
+      table.kv { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 19px; border: 1px solid #000; }
+      table.kv th { text-align: left; padding: 6px 10px; border: 1px solid #000; width: 121px; font-weight: 400; }
+      table.kv td { padding: 6px 10px; border: 1px solid #000; }
+      .dialog h4 { margin: 0 0 9px 7px; font-size: 14px; font-family: "SimHei", "黑体", sans-serif; }
+      .histwrap { max-height: 300px; overflow-y: auto; }
+      table.hist { width: 100%; border-collapse: collapse; font-size: 12.5px; border: 1px solid #000; }
+      table.hist th { padding: 6px 8px; text-align: left; position: sticky; top: 0; background: #fff; border: 1px solid #000; }
+      table.hist td { padding: 5px 8px; border: 1px solid #000; font-family: "Times New Roman", serif; }
+      table.hist td:first-child { font-family: inherit; }
+
+      .toast {
+        position: fixed; left: 50%; bottom: calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translateX(-50%); background: #fff; color: #000; display: none;
+        border: 1px solid #000;
+        padding: 9px 18px; font-size: 13px; pointer-events: none; z-index: 60;
+        max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { display: block; }
+
+      @media (max-width: 860px) {
+        .wrap { padding: 0 12px 0 17px; }
+        .layout { grid-template-columns: 1fr; gap: 8px; }
+        aside { padding: 14px 0 0; order: 2; }
+        main { padding: 6px 0 24px; order: 1; }
+        .box:nth-child(2), .box:nth-child(4) { margin-left: 0; }
+        .yearlist { display: flex; flex-wrap: wrap; }
+        .yearlist button { width: auto; gap: 6px; margin: 0 9px 2px 0; padding: 5px 4px; }
+        header.banner { padding: 18px 0 4px 9px; }
+        header.banner h1 { font-size: 24px; letter-spacing: 4px; }
+        header.banner .en { margin-left: 37px; }
+        nav.mainnav a { padding: 6px 4px; font-size: 13px; }
+        .qgrid { grid-template-columns: 1fr 1fr; }
+        .qbtns { margin-left: 13px; }
+        footer .leftline { margin-left: 7px; }
+      }
+      @media (max-width: 640px) {
+        table.flights { border: 0; }
+        table.flights thead { display: none; }
+        table.flights, table.flights tbody, table.flights tr, table.flights td { display: block; width: 100%; }
+        table.flights tbody tr { padding: 9px 2px 7px; border-bottom: 1px solid #000; }
+        table.flights td { border: 0; padding: 2.5px 2px; display: flex; justify-content: space-between; gap: 14px; text-align: left; }
+        table.flights td::before { content: attr(data-label); font-size: 12px; flex: none; }
+        table.flights td.fno { font-size: 15px; }
+        .qgrid { grid-template-columns: 1fr 1fr; gap: 11px 13px; }
+        .qgrid label:nth-child(5) { margin-left: 0; }
+        .query { margin-left: 0; padding: 12px 13px 14px 11px; }
+        #codes, #about { margin-left: 0; margin-right: 0; }
+        #codes > h2, #about > h2 { margin-right: 0; margin-left: 0; }
+        table.hist { font-size: 11.5px; }
+        table.hist th, table.hist td { padding: 5px 4px; white-space: nowrap; }
+        table.kv th { width: 94px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <span>本站收录 1998—2016 年历年航班时刻表&nbsp;&nbsp;最近更新：2016-11-08</span>
+        <nav>
+          <a href="#query">时刻表查询</a><span class="sep">|</span>
+          <a href="#codes">代码查询</a><span class="sep">|</span>
+          <a href="#changelog">版本记录</a><span class="sep">|</span>
+          <a href="#about">关于本站</a>
+        </nav>
+      </div>
+
+      <header class="banner">
+        <h1>民航时刻表历史存档</h1>
+        <div class="en">Civil Aviation Timetable Archive</div>
+        <div class="sub">历年航班时刻表扫描件整理 <b>·</b> 供查阅旧版班期、航线与机型资料</div>
+      </header>
+
+      <nav class="mainnav" aria-label="主导航">
+        <a href="#query" class="cur">[ 时刻表查询 ]</a><span class="bar">|</span>
+        <a href="#codes">机场 / 航空公司代码</a><span class="bar">|</span>
+        <a href="#changelog">版本与勘误</a><span class="bar">|</span>
+        <a href="#about">数据说明</a>
+      </nav>
+      <div class="notice">【通知】<marquee scrollamount="3" width="72%">2016年冬春季时刻表已录入完毕，成都、昆明出发航线已校对。早期版本扫描件陆续补录中，更新较慢，请见谅……&nbsp;&nbsp;&nbsp;春节期间本站暂停更新，节后恢复。（2015年2月）</marquee></div>
+      <div class="crumb">您现在的位置：首页 &gt; <u>时刻表查询</u></div>
+
+      <div class="layout">
+        <aside>
+          <div class="box">
+            <h3>按年份浏览</h3>
+            <ul class="yearlist" id="yearList"></ul>
+          </div>
+          <div class="box">
+            <h3>数据说明</h3>
+            <div class="inner side-note">
+              <p>本站数据整理自历年公开发行的航班时刻表扫描件，经 OCR 识别后人工校对录入。</p>
+              <p>时刻均为北京时间（UTC+8）。班期栏中数字 1—7 分别代表星期一至星期日。</p>
+              <p>个别早期版本扫描质量较差，字段缺失处以「—」表示，欢迎指正。</p>
+            </div>
+          </div>
+          <div class="box">
+            <h3>站长的话</h3>
+            <div class="inner side-note">
+              <p>本站是业余时间一点点录的，错漏难免。来信指正的我都记下了，只是回复比较慢。</p>
+              <p>2016年版录完以后暂时不打算再扩年份了，先把旧的校对完再说。</p>
+            </div>
+          </div>
+          <div class="box">
+            <h3>访问统计</h3>
+            <div class="inner counter">
+              您是第 <b>00048217</b> 位访客<br />
+              <span id="totalStat"></span>
+            </div>
+          </div>
+          <div class="box">
+            <h3>友情链接</h3>
+            <div class="inner friend">
+              <a href="#codes">机场代码速查</a><br />
+              <a href="#changelog">版本与勘误</a><br />
+              <a href="#" class="dead" title="链接已失效">航空摄影论坛</a> <span>（已关站）</span><br />
+              <a href="#" class="dead" title="链接已失效">旧时刻表交换</a><br />
+              <span>交换链接请来信</span>
+            </div>
+          </div>
+        </aside>
+
+        <main>
+          <form class="query" id="query">
+            <h2>航班时刻表查询<span>（支持模糊查询）</span></h2>
+            <div class="qgrid">
+              <label>时刻表年份
+                <select id="fYear"></select>
+              </label>
+              <label>出发城市
+                <select id="fFrom"><option value="">全部</option></select>
+              </label>
+              <label>到达城市 / 机场代码
+                <input id="fTo" type="text" placeholder="如：拉萨 或 LXA" autocomplete="off" />
+              </label>
+              <label>航空公司
+                <select id="fAirline"><option value="">全部</option></select>
+              </label>
+              <label>航班状态
+                <select id="fStatus">
+                  <option value="">全部</option>
+                  <option value="正常">正常</option>
+                  <option value="季节性">季节性</option>
+                  <option value="已取消">已取消</option>
+                </select>
+              </label>
+              <label>航班号 / 关键词
+                <input id="fKw" type="text" placeholder="如：CA4401" autocomplete="off" />
+              </label>
+            </div>
+            <div class="qbtns">
+              <button type="submit" class="btn">查 询</button>
+              <button type="button" class="btn plain" id="btnReset">重 置</button>
+              <span class="qhint">点击任意一行可查看该航班在各年版本中的记录。</span>
+            </div>
+          </form>
+
+          <div class="resultbar">
+            <span id="resultInfo"></span>
+            <span id="resultPage"></span>
+          </div>
+
+          <div class="tblwrap">
+            <table class="flights" id="flightTable">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="fno" title="点击排序">航班号 <span class="arrow"></span></th>
+                  <th>航空公司</th>
+                  <th>出发</th>
+                  <th>到达</th>
+                  <th class="sortable" data-sort="dep" title="点击排序">起飞 <span class="arrow"></span></th>
+                  <th>到达时间</th>
+                  <th>机型</th>
+                  <th>班期</th>
+                  <th>状态</th>
+                  <th class="sortable" data-sort="year" title="点击排序">年份 <span class="arrow"></span></th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+            <div class="empty" id="emptyMsg" hidden>未找到符合条件的记录，请调整查询条件后重试。</div>
+          </div>
+
+          <div class="pager" id="pager"></div>
+          <div class="backtop"><a href="#query">↑ 返回页首</a></div>
+
+          <hr class="old" />
+          <section class="block" id="codes">
+            <h2>机场 / 航空公司代码查询</h2>
+            <div class="codetabs" role="tablist">
+              <button type="button" id="tabAirport" class="cur">机场三字代码</button>
+              <button type="button" id="tabAirline">航空公司二字代码</button>
+            </div>
+            <div class="codesearch">
+              <input id="codeKw" type="text" placeholder="输入代码或名称，如：CTU / 成都" autocomplete="off" aria-label="代码或名称" />
+              <button type="button" class="btn" id="btnCode">查 询</button>
+              <button type="button" class="btn plain" id="btnCodeAll">显示全部</button>
+            </div>
+            <div class="codegrid" id="codeGrid"></div>
+            <p class="qhint" style="margin:11px 0 0 23px">代码表按 2016 年版时刻表附录整理，早期版本中出现、后已停用的代码可能未收录。</p>
+          </section>
+
+          <hr class="old2" />
+          <section class="block" id="changelog">
+            <h2>版本与勘误记录</h2>
+            <ul class="changelog">
+              <li><time>2016-11-08</time><span>录入 2016 年冬春季时刻表，校对成都、昆明出发航线共 34 条。</span></li>
+              <li><time>2016-04-02</time><span>修正 2011 年版中西藏航空航班机型标注错误（A319 误作 A320）共 6 处。</span></li>
+              <li><time>2015-09-19</time><span>补录 2005 年版春秋航空首航航线数据。</span></li>
+              <li><time>2014-06-27</time><span>机场代码表新增稻城亚丁（DCY）、日喀则和平（RKZ）等 4 个机场。</span></li>
+              <li><time>2013-04-18</time><span>补录 2006 年版缺失页，成都—林芝航线数据已更新。</span></li>
+              <li><time>2012-10-30</time><span>修正 1999 年版上海浦东机场启用初期航班的起降时刻共 11 条。</span></li>
+              <li><time>2011-03-15</time><span>站点改版，时刻表查询支持按状态筛选；早期版本数据陆续补录中。</span></li>
+              <li><time>2009-08-04</time><span>本站开通，首批录入 2008、2009 年两版时刻表。</span></li>
+            </ul>
+          </section>
+
+          <section class="block about" id="about">
+            <h2>关于本站</h2>
+            <p>本站为个人资料整理站，收录 1998 年至 2016 年间公开发行的民航航班时刻表，逐年录入航班号、起降时刻、机型与班期，供航空爱好者与研究者查阅旧版资料。</p>
+            <p>本站与各航空公司及机场无隶属关系，不提供订票、值机等服务。所载时刻为历史版本数据，不代表现行航班计划；出行请以航空公司最新公布为准。</p>
+            <p class="fine">数据如有错漏，欢迎来信指正。转载本站整理数据请注明出处。</p>
+          </section>
+          <br /><br />
+        </main>
+      </div>
+
+      <footer>
+        民航时刻表历史存档 · 个人资料整理站<br />
+        <span class="leftline">数据来源：历年公开发行航班时刻表扫描件 · 本站非航空公司官方网站，不提供订票服务</span><br />
+        建议使用 IE 8.0 以上浏览器浏览本站　最佳分辨率 1024×768<br />
+        <span class="times">Copyright &copy; 2009-2015</span> 民航时刻表历史存档　All Rights Reserved.
+      </footer>
+    </div>
+
+    <div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+      <div class="dialog">
+        <div class="dhead">
+          <h3 id="dTitle">航班详情</h3>
+          <button type="button" id="btnClose" aria-label="关闭">[ 关闭 ]</button>
+        </div>
+        <div class="dbody" id="dbody"></div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      /* ================= 基础数据 ================= */
+      var AIRPORTS = {
+        PEK:'北京首都', NAY:'北京南苑', SHA:'上海虹桥', PVG:'上海浦东', CAN:'广州白云',
+        SZX:'深圳宝安', CTU:'成都双流', CKG:'重庆江北', KMG:'昆明长水', XIY:'西安咸阳',
+        HGH:'杭州萧山', NKG:'南京禄口', WUH:'武汉天河', CSX:'长沙黄花', XMN:'厦门高崎',
+        TAO:'青岛流亭', DLC:'大连周水子', SHE:'沈阳桃仙', HRB:'哈尔滨太平', URC:'乌鲁木齐地窝堡',
+        LXA:'拉萨贡嘎', KWE:'贵阳龙洞堡', HAK:'海口美兰', SYX:'三亚凤凰', TSN:'天津滨海',
+        CGO:'郑州新郑', FOC:'福州长乐', TNA:'济南遥墙', TYN:'太原武宿', LHW:'兰州中川',
+        HET:'呼和浩特白塔', INC:'银川河东', XNN:'西宁曹家堡', NNG:'南宁吴圩', HFE:'合肥新桥',
+        KHN:'南昌昌北', CGQ:'长春龙嘉', SJW:'石家庄正定', NGB:'宁波栎社', WNZ:'温州龙湾',
+        KWL:'桂林两江', LJG:'丽江三义', JHG:'西双版纳嘎洒', DLU:'大理荒草坝', DYG:'张家界荷花',
+        TXN:'黄山屯溪', DNH:'敦煌莫高', KHG:'喀什', YIN:'伊宁', LZY:'林芝米林',
+        RKZ:'日喀则和平', NGQ:'阿里昆莎', BPX:'昌都邦达', DCY:'稻城亚丁'
+      };
+      var CITY = {};
+      Object.keys(AIRPORTS).forEach(function (c) {
+        CITY[c] = AIRPORTS[c].replace(/(首都|南苑|虹桥|浦东|白云|宝安|双流|江北|长水|咸阳|萧山|禄口|天河|黄花|高崎|流亭|周水子|桃仙|太平|地窝堡|贡嘎|龙洞堡|美兰|凤凰|滨海|新郑|长乐|遥墙|武宿|中川|白塔|河东|曹家堡|吴圩|新桥|昌北|龙嘉|正定|栎社|龙湾|两江|三义|嘎洒|荒草坝|荷花|屯溪|莫高|米林|和平|昆莎|邦达|亚丁)$/, '');
+      });
+      var AIRLINES = {
+        CA:'中国国际航空', MU:'中国东方航空', CZ:'中国南方航空', HU:'海南航空',
+        ZH:'深圳航空', MF:'厦门航空', '3U':'四川航空', SC:'山东航空', FM:'上海航空',
+        GS:'天津航空', EU:'成都航空', TV:'西藏航空', KN:'中国联合航空', BK:'奥凯航空',
+        HO:'吉祥航空', '9C':'春秋航空', G5:'华夏航空', JR:'幸福航空', PN:'西部航空'
+      };
+
+      /* 航线模板: 航班号 出发 到达 起飞(分) 飞行时长(分) 机型 班期 状态 起始年 结束年 */
+      var ROUTES = [
+        'CA1301 PEK SHA 450 125 A330 每日 正常 1998 2016',
+        'CA1501 PEK PVG 480 130 B777 每日 正常 1999 2016',
+        'CA1831 PEK CAN 555 185 A330 每日 正常 1998 2016',
+        'CA1405 PEK CTU 465 160 A321 每日 正常 1998 2016',
+        'CA1201 PEK XIY 430 115 B737 每日 正常 1998 2016',
+        'CA1601 PEK HGH 500 125 A320 1234567 正常 1998 2016',
+        'CA1701 PEK SZX 530 195 B737 每日 正常 1998 2016',
+        'CA1901 PEK CKG 545 155 A320 1357 正常 1998 2016',
+        'CA1351 PEK DLC 470 75 B737 每日 正常 1998 2016',
+        'CA1531 PEK HAK 575 230 A330 246 正常 2000 2016',
+        'CA4115 CTU PEK 620 150 A321 每日 正常 1998 2016',
+        'CA4401 CTU LXA 395 130 A319 每日 正常 1998 2016',
+        'CA4215 CTU LXA 820 125 A319 1357 正常 2002 2016',
+        'CA4420 LXA CTU 670 115 A319 每日 正常 1998 2016',
+        'CA4121 CTU KMG 500 75 A320 每日 正常 1998 2016',
+        'CA4171 CTU URC 580 210 A320 246 正常 1999 2016',
+        'CA4119 CTU SHA 540 165 A330 每日 正常 1998 2016',
+        'CA4485 CTU LZY 435 100 A319 135 正常 2006 2016',
+        'CA4487 CTU BPX 410 95 A319 246 正常 1998 2016',
+        'CA4417 CTU RKZ 455 140 A319 1357 正常 2010 2016',
+        'CA4431 CTU DCY 390 70 A319 246 季节性 2013 2016',
+        'CA4191 CTU HRB 560 265 A320 135 正常 2004 2016',
+        'MU5101 SHA PEK 420 120 A330 每日 正常 1998 2016',
+        'MU5301 SHA CAN 510 145 A320 每日 正常 1998 2016',
+        'MU5401 SHA CTU 540 175 A321 每日 正常 1998 2016',
+        'MU2331 XIY SHA 485 140 B737 每日 正常 1998 2016',
+        'MU2151 XIY CAN 520 150 A320 1357 正常 1998 2016',
+        'MU2715 KMG LXA 440 145 B737 246 正常 2001 2016',
+        'MU5720 KMG CTU 505 80 B737 每日 正常 1998 2016',
+        'MU5611 KMG CAN 550 130 B737 每日 正常 1998 2016',
+        'MU5811 KMG SHA 600 215 A320 135 正常 1998 2016',
+        'MU2521 KMG LJG 470 55 B737 每日 正常 1998 2016',
+        'MU2451 XIY LHW 460 80 A320 135 已取消 2008 2009',
+        'CZ3101 CAN PEK 480 185 B777 每日 正常 1998 2016',
+        'CZ3523 CAN SHA 570 140 A330 每日 正常 1998 2016',
+        'CZ3401 CAN CTU 470 135 A321 每日 正常 1998 2016',
+        'CZ3901 CAN KMG 515 125 B737 每日 正常 1998 2016',
+        'CZ3711 CAN HAK 495 70 B737 每日 正常 1998 2016',
+        'CZ3461 CAN CKG 535 110 A320 1357 正常 1998 2016',
+        'CZ3871 CAN KWL 620 80 B737 246 已取消 2012 2012',
+        'CZ6941 URC PEK 560 230 B737 每日 正常 1998 2016',
+        'CZ6821 URC CTU 610 200 B737 135 正常 2000 2016',
+        'CZ6621 URC XIY 590 185 B737 246 正常 2003 2016',
+        'HU7117 PEK CAN 505 190 B737 每日 正常 1998 2016',
+        'HU7181 PEK KMG 525 215 B737 1357 正常 1999 2016',
+        'HU7241 PEK URC 580 235 A330 246 正常 2002 2016',
+        'HU7281 HAK PEK 640 225 B737 每日 正常 1998 2016',
+        'ZH9101 SZX PEK 490 195 B737 每日 正常 1998 2016',
+        'ZH9401 SZX CTU 530 140 B737 1357 正常 1998 2016',
+        'ZH9871 SZX XIY 560 160 B737 246 正常 2001 2016',
+        'ZH9911 SZX HGH 470 125 B737 每日 正常 2004 2016',
+        'MF8101 XMN PEK 475 165 B737 每日 正常 1998 2016',
+        'MF8411 XMN SHA 515 95 B737 每日 正常 1998 2016',
+        'MF8151 XMN CTU 545 170 B737 135 正常 2000 2016',
+        '3U8801 CTU SHA 480 165 A321 每日 正常 1998 2016',
+        '3U8691 CTU LJG 445 85 A320 1357 正常 1998 2016',
+        '3U8421 CTU XIY 500 85 A320 每日 正常 1998 2016',
+        '3U8571 CTU HGH 535 150 A320 246 正常 2002 2016',
+        '3U8771 CTU CAN 555 140 A321 每日 正常 1998 2016',
+        '3U8901 CTU DLC 570 210 A320 135 正常 2005 2016',
+        '3U8511 CTU DLU 465 90 A319 246 季节性 2007 2016',
+        'SC1151 TNA PEK 450 70 B737 每日 正常 1998 2016',
+        'SC4671 TAO SHA 520 85 B737 每日 正常 1998 2016',
+        'FM9101 SHA CTU 585 175 B767 1357 正常 1998 2012',
+        'FM9201 SHA XIY 500 145 B737 每日 正常 1998 2016',
+        'GS7551 TSN SHA 485 110 E190 246 正常 2007 2016',
+        'EU2201 CTU KWE 490 70 A320 每日 正常 2010 2016',
+        'TV9801 LXA CTU 700 110 A319 每日 正常 2011 2016',
+        'TV9811 LXA KMG 760 140 A319 135 正常 2011 2016',
+        'TV9825 LXA NGQ 430 115 A319 246 正常 2011 2016',
+        'KN5211 NAY SHA 455 125 B737 1357 正常 2005 2016',
+        'BK2811 TSN CTU 540 165 B737 246 正常 2006 2016',
+        'HO1251 SHA KMG 620 220 A320 135 正常 2006 2016',
+        '9C8811 SHA SZX 465 155 A320 每日 正常 2005 2016',
+        'G52721 CKG KWE 510 65 CRJ900 1357 正常 2006 2016',
+        'JR1511 XIY TYN 475 75 MA60 246 正常 2009 2014',
+        'PN6211 CKG CTU 435 55 A320 每日 正常 2007 2016',
+        'CA4197 CTU JHG 505 110 A320 135 正常 2003 2016',
+        'MU5761 KMG DYG 530 105 B737 246 季节性 2008 2016',
+        'CZ6741 URC KHG 600 115 B737 1357 正常 2001 2016',
+        'HU7651 PEK HET 470 75 B737 每日 正常 1998 2016',
+        'ZH9121 SZX NNG 515 85 B737 246 正常 2002 2016',
+        'MF8231 XMN FOC 440 50 B737 每日 正常 1998 2016'
+      ].map(function (s) {
+        var p = s.split(' ');
+        return { fno: p[0], from: p[1], to: p[2], dep: +p[3], dur: +p[4], ac: p[5],
+                 days: p[6], status: p[7], y0: +p[8], y1: +p[9] };
+      });
+
+      var YEARS = [];
+      for (var y = 1998; y <= 2016; y++) YEARS.push(y);
+
+      function fmt(min) {
+        min = ((min % 1440) + 1440) % 1440;
+        var h = Math.floor(min / 60), m = min % 60;
+        return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+      }
+      function shiftFor(route, year) {
+        var n = parseInt(route.fno.replace(/\D/g, ''), 10) || 0;
+        return ((year * 7 + n) % 5 - 2) * 5;
+      }
+      function recordFor(route, year) {
+        var dep = route.dep + shiftFor(route, year);
+        return {
+          fno: route.fno, airline: route.fno.slice(0, 2), from: route.from, to: route.to,
+          dep: dep, arr: dep + route.dur, ac: route.ac, days: route.days,
+          status: route.status, year: year, route: route
+        };
+      }
+      /* 历版均有收录的一条记录 */
+      var SPECIAL = { fno: 'YZ2306', from: 'CTU', to: 'XBL' };
+      function specialRecord(year) {
+        return { fno: SPECIAL.fno, airline: 'YZ', from: SPECIAL.from, to: SPECIAL.to,
+                 dep: 360, arr: null, ac: '—', days: '每日', status: '已取消',
+                 year: year, route: null, special: true };
+      }
+
+      var ALL = [];
+      YEARS.forEach(function (year) {
+        ROUTES.forEach(function (r) {
+          if (year >= r.y0 && year <= r.y1) ALL.push(recordFor(r, year));
+        });
+        ALL.push(specialRecord(year));
+      });
+
+      /* ================= 状态 ================= */
+      var state = { year: 2016, from: '', to: '', airline: '', status: '', kw: '',
+                    sort: 'fno', sortDir: 1, page: 1, perPage: 15 };
+      var $ = function (id) { return document.getElementById(id); };
+
+      /* ================= 初始化控件 ================= */
+      (function initControls() {
+        var ySel = $('fYear');
+        ySel.innerHTML = '<option value="">全部年份（1998—2016）</option>' +
+          YEARS.slice().reverse().map(function (yy) {
+            return '<option value="' + yy + '"' + (yy === state.year ? ' selected' : '') + '>' + yy + ' 年版</option>';
+          }).join('');
+
+        var fromSel = $('fFrom');
+        var fromCodes = {};
+        ROUTES.forEach(function (r) { fromCodes[r.from] = true; });
+        Object.keys(fromCodes).sort(function (a, b) { return CITY[a].localeCompare(CITY[b], 'zh'); })
+          .forEach(function (c) {
+            var o = document.createElement('option');
+            o.value = c; o.textContent = CITY[c] + '（' + c + '）';
+            fromSel.appendChild(o);
+          });
+
+        var aSel = $('fAirline');
+        Object.keys(AIRLINES).sort().forEach(function (c) {
+          var o = document.createElement('option');
+          o.value = c; o.textContent = AIRLINES[c] + '（' + c + '）';
+          aSel.appendChild(o);
+        });
+
+        var counts = {};
+        ALL.forEach(function (r) { counts[r.year] = (counts[r.year] || 0) + 1; });
+        $('yearList').innerHTML =
+          '<li><button type="button" data-year="">全部年份<span class="cnt">' + ALL.length + ' 条</span></button></li>' +
+          YEARS.slice().reverse().map(function (yy) {
+            return '<li><button type="button" data-year="' + yy + '"' +
+              (yy === state.year ? ' class="cur"' : '') + '>' + yy + ' 年版<span class="cnt">' +
+              counts[yy] + ' 条</span></button></li>';
+          }).join('');
+        $('totalStat').textContent = '共收录 ' + ALL.length + ' 条航班记录';
+
+        Array.prototype.forEach.call($('yearList').querySelectorAll('button'), function (b) {
+          b.addEventListener('click', function () {
+            state.year = b.dataset.year ? +b.dataset.year : '';
+            $('fYear').value = b.dataset.year;
+            state.page = 1;
+            syncYearList(); render();
+            document.getElementById('query').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      })();
+
+      function syncYearList() {
+        Array.prototype.forEach.call($('yearList').querySelectorAll('button'), function (b) {
+          var v = b.dataset.year ? +b.dataset.year : '';
+          b.classList.toggle('cur', v === state.year);
+        });
+      }
+
+      /* ================= 查询与渲染 ================= */
+      function filtered() {
+        var kw = state.kw.trim().toUpperCase();
+        var to = state.to.trim().toUpperCase();
+        var list = ALL.filter(function (r) {
+          if (state.year && r.year !== state.year) return false;
+          if (state.from && r.from !== state.from) return false;
+          if (state.airline && r.airline !== state.airline) return false;
+          if (state.status && r.status !== state.status) return false;
+          if (to) {
+            var toName = (CITY[r.to] || '') + (AIRPORTS[r.to] || '');
+            if (r.to !== to && toName.indexOf(state.to.trim()) < 0) return false;
+          }
+          if (kw) {
+            var hay = (r.fno + ' ' + (AIRLINES[r.airline] || '') + ' ' +
+              (CITY[r.from] || '') + r.from + ' ' + (CITY[r.to] || '') + r.to + ' ' + fmt(r.dep)).toUpperCase();
+            if (hay.indexOf(kw) < 0) return false;
+          }
+          return true;
+        });
+        var key = state.sort, dir = state.sortDir;
+        list.sort(function (a, b) {
+          var va, vb;
+          if (key === 'dep') { va = a.dep; vb = b.dep; }
+          else if (key === 'year') { va = a.year; vb = b.year; }
+          else { va = a.fno; vb = b.fno; }
+          if (va < vb) return -dir;
+          if (va > vb) return dir;
+          if (a.year !== b.year) return a.year - b.year;
+          return a.fno < b.fno ? -1 : 1;
+        });
+        return list;
+      }
+
+      function placeCell(code) {
+        if (CITY[code]) return CITY[code] + ' <span class="code">' + code + '</span>';
+        return '— <span class="code">' + code + '</span>';
+      }
+      function statusCell(s) {
+        var cls = s === '已取消' ? 'st cancel' : (s === '季节性' ? 'st season' : 'st');
+        return '<span class="' + cls + '">' + s + '</span>';
+      }
+
+      function render() {
+        var list = filtered();
+        var pages = Math.max(1, Math.ceil(list.length / state.perPage));
+        if (state.page > pages) state.page = pages;
+        var start = (state.page - 1) * state.perPage;
+        var rows = list.slice(start, start + state.perPage);
+
+        $('tbody').innerHTML = rows.map(function (r, i) {
+          return '<tr data-idx="' + (start + i) + '" tabindex="0">' +
+            '<td class="fno" data-label="航班号">' + r.fno + '</td>' +
+            '<td data-label="航空公司">' + (AIRLINES[r.airline] || '—') + '</td>' +
+            '<td data-label="出发">' + placeCell(r.from) + '</td>' +
+            '<td data-label="到达">' + placeCell(r.to) + '</td>' +
+            '<td class="time" data-label="起飞">' + fmt(r.dep) + '</td>' +
+            '<td class="time" data-label="到达时间">' + (r.arr === null ? '—' : fmt(r.arr)) + '</td>' +
+            '<td data-label="机型">' + r.ac + '</td>' +
+            '<td data-label="班期">' + r.days + '</td>' +
+            '<td data-label="状态">' + statusCell(r.status) + '</td>' +
+            '<td data-label="年份">' + r.year + '</td></tr>';
+        }).join('');
+        $('emptyMsg').hidden = list.length > 0;
+        $('flightTable').style.display = list.length ? '' : 'none';
+
+        var scope = state.year ? state.year + ' 年版' : '全部年份（1998—2016）';
+        $('resultInfo').innerHTML = scope + ' · 共 <b>' + list.length + '</b> 条记录';
+        $('resultPage').textContent = list.length ? ('第 ' + state.page + ' / ' + pages + ' 页') : '';
+
+        Array.prototype.forEach.call(document.querySelectorAll('th.sortable'), function (th) {
+          var arrow = th.querySelector('.arrow');
+          arrow.textContent = th.dataset.sort === state.sort ? (state.sortDir > 0 ? '▲' : '▼') : '';
+        });
+
+        renderPager(pages);
+        bindRows(list);
+      }
+
+      function renderPager(pages) {
+        var p = state.page, html = '';
+        html += '<button type="button" data-pg="prev"' + (p <= 1 ? ' disabled' : '') + '>上一页</button>';
+        var nums = [];
+        for (var i = 1; i <= pages; i++) {
+          if (i === 1 || i === pages || Math.abs(i - p) <= 2) nums.push(i);
+          else if (nums[nums.length - 1] !== '…') nums.push('…');
+        }
+        nums.forEach(function (n) {
+          if (n === '…') html += '<span class="pinfo">…</span>';
+          else html += '<button type="button" data-pg="' + n + '"' + (n === p ? ' class="cur"' : '') + '>' + n + '</button>';
+        });
+        html += '<button type="button" data-pg="next"' + (p >= pages ? ' disabled' : '') + '>下一页</button>';
+        html += '<span class="pinfo">每页 ' + state.perPage + ' 条</span>';
+        $('pager').innerHTML = pages > 1 ? html : '';
+        Array.prototype.forEach.call($('pager').querySelectorAll('button'), function (b) {
+          b.addEventListener('click', function () {
+            var v = b.dataset.pg;
+            if (v === 'prev') state.page--;
+            else if (v === 'next') state.page++;
+            else state.page = +v;
+            render();
+            document.getElementById('query').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
+
+      function bindRows(list) {
+        Array.prototype.forEach.call($('tbody').querySelectorAll('tr'), function (tr) {
+          var rec = list[+tr.dataset.idx];
+          tr.addEventListener('click', function () { openDetail(rec); });
+          tr.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(rec); }
+          });
+        });
+      }
+
+      /* ================= 详情 ================= */
+      function historyOf(rec) {
+        if (rec.special) return YEARS.map(specialRecord);
+        var out = [];
+        YEARS.forEach(function (yy) {
+          if (yy >= rec.route.y0 && yy <= rec.route.y1) out.push(recordFor(rec.route, yy));
+        });
+        return out;
+      }
+      function openDetail(rec) {
+        $('dTitle').textContent = rec.fno + ' 航班详情（' + rec.year + ' 年版）';
+        var hist = historyOf(rec);
+        var valid = rec.special
+          ? rec.year + '-01-01 至 ' + rec.year + '-12-31'
+          : rec.year + '-03-28 至 ' + rec.year + '-10-30';
+        var source = rec.special ? '—' :
+          '《' + rec.year + '年夏秋季航班时刻表》第 ' + (12 + (parseInt(rec.fno.replace(/\D/g, ''), 10) % 60)) + ' 页';
+        var kv = [
+          ['航班号', rec.fno],
+          ['承运人', AIRLINES[rec.airline] ? AIRLINES[rec.airline] + '（' + rec.airline + '）' : '—'],
+          ['出发机场', (AIRPORTS[rec.from] || '—') + '（' + rec.from + '）'],
+          ['到达机场', (AIRPORTS[rec.to] || '—') + '（' + rec.to + '）'],
+          ['计划起飞', fmt(rec.dep)],
+          ['计划到达', rec.arr === null ? '—' : fmt(rec.arr)],
+          ['机型', rec.ac],
+          ['班期', rec.days === '每日' ? '每日' : '星期 ' + rec.days.split('').join('、')],
+          ['状态', rec.status],
+          ['有效期', valid],
+          ['数据来源', source]
+        ];
+        $('dbody').innerHTML =
+          '<table class="kv">' + kv.map(function (r) {
+            return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>';
+          }).join('') + '</table>' +
+          '<h4>各年版本记录（共 ' + hist.length + ' 版）</h4>' +
+          '<div class="histwrap"><table class="hist"><thead><tr>' +
+          '<th>年份</th><th>出发</th><th>到达</th><th>起飞</th><th>到达时间</th><th>机型</th><th>班期</th><th>状态</th>' +
+          '</tr></thead><tbody>' +
+          hist.map(function (h) {
+            return '<tr' + (h.year === rec.year ? ' style="font-weight:700"' : '') + '>' +
+              '<td>' + h.year + '</td><td>' + h.from + '</td><td>' + h.to + '</td>' +
+              '<td>' + fmt(h.dep) + '</td><td>' + (h.arr === null ? '—' : fmt(h.arr)) + '</td>' +
+              '<td>' + h.ac + '</td><td>' + h.days + '</td><td>' + h.status + '</td></tr>';
+          }).join('') +
+          '</tbody></table></div>' +
+          '<p class="qhint" style="margin-top:10px">注：历史版本数据仅供查阅，不代表现行航班计划。</p>';
+        $('mask').classList.add('open');
+        $('btnClose').focus();
+      }
+      function closeDetail() { $('mask').classList.remove('open'); }
+      $('btnClose').addEventListener('click', closeDetail);
+      $('mask').addEventListener('click', function (e) { if (e.target === $('mask')) closeDetail(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDetail(); });
+
+      /* ================= 查询事件 ================= */
+      $('query').addEventListener('submit', function (e) {
+        e.preventDefault();
+        state.year = $('fYear').value ? +$('fYear').value : '';
+        state.from = $('fFrom').value;
+        state.to = $('fTo').value;
+        state.airline = $('fAirline').value;
+        state.status = $('fStatus').value;
+        state.kw = $('fKw').value;
+        state.page = 1;
+        syncYearList(); render();
+      });
+      $('btnReset').addEventListener('click', function () {
+        state = { year: 2016, from: '', to: '', airline: '', status: '', kw: '',
+                  sort: 'fno', sortDir: 1, page: 1, perPage: 15 };
+        $('fYear').value = '2016'; $('fFrom').value = ''; $('fTo').value = '';
+        $('fAirline').value = ''; $('fStatus').value = ''; $('fKw').value = '';
+        syncYearList(); render();
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('th.sortable'), function (th) {
+        th.addEventListener('click', function () {
+          if (state.sort === th.dataset.sort) state.sortDir *= -1;
+          else { state.sort = th.dataset.sort; state.sortDir = 1; }
+          state.page = 1; render();
+        });
+      });
+
+      /* ================= 代码查询 ================= */
+      var codeMode = 'airport';
+      function renderCodes() {
+        var kw = $('codeKw').value.trim().toUpperCase();
+        var table = codeMode === 'airport' ? AIRPORTS : AIRLINES;
+        var keys = Object.keys(table).sort().filter(function (k) {
+          if (!kw) return true;
+          return k.indexOf(kw) >= 0 || table[k].indexOf($('codeKw').value.trim()) >= 0;
+        });
+        $('codeGrid').innerHTML = keys.length
+          ? keys.map(function (k) { return '<div><b>' + k + '</b>' + table[k] + '</div>'; }).join('')
+          : '<div class="nomatch">未找到匹配的代码，请检查输入。</div>';
+      }
+      function setCodeMode(mode) {
+        codeMode = mode;
+        $('tabAirport').classList.toggle('cur', mode === 'airport');
+        $('tabAirline').classList.toggle('cur', mode === 'airline');
+        $('codeKw').placeholder = mode === 'airport'
+          ? '输入代码或名称，如：CTU / 成都' : '输入代码或名称，如：CA / 国际航空';
+        renderCodes();
+      }
+      $('tabAirport').addEventListener('click', function () { setCodeMode('airport'); });
+      $('tabAirline').addEventListener('click', function () { setCodeMode('airline'); });
+      $('btnCode').addEventListener('click', renderCodes);
+      $('codeKw').addEventListener('keydown', function (e) { if (e.key === 'Enter') renderCodes(); });
+      $('btnCodeAll').addEventListener('click', function () { $('codeKw').value = ''; renderCodes(); });
+
+      render();
+      renderCodes();
+    </script>
+  </body>
+</html>

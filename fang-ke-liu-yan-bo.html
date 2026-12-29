@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>访客留言簿</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    background: #fff;
+    color: #000;
+    font-family: SimSun, "宋体", serif;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  ::placeholder { color: #000; opacity: 1; }
+  :focus-visible { outline: 1px dotted #000; outline-offset: 2px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 9px 13px 72px 37px; }
+
+  header { margin-right: 64px; padding: 23px 0 5px; border-bottom: 1px solid #000; }
+  header h1 {
+    margin: 0 0 0 143px; font-family: SimHei, "黑体", sans-serif;
+    font-size: 30px; font-weight: bold; letter-spacing: 6px; line-height: 1.25;
+  }
+  header .en {
+    margin: 1px 0 0 152px; font-family: "Times New Roman", Times, serif;
+    font-size: 12px; letter-spacing: 3px;
+  }
+  header .welcome { width: 520px; max-width: 100%; margin: 17px 0 3px 29px; font-size: 15px; text-indent: 2em; }
+
+  .statusbar { margin: 0 5px 0 11px; padding: 6px 0 9px; border-bottom: 1px dotted #000; font-size: 14px; }
+  .statusbar > span:first-child { margin-right: 47px; }
+  .statusbar > span:nth-child(2) { margin-right: 19px; font-size: 13px; }
+  .statusbar > span:last-child { font-size: 12px; }
+  #clock { font-family: "Times New Roman", Times, serif; }
+
+  nav { margin: 13px 0 0 96px; font-size: 15px; }
+  nav a, nav span { color: #000; }
+  nav a { text-decoration: underline; margin-right: 21px; }
+  nav a:nth-child(2) { text-decoration: none; margin-right: 9px; }
+  nav a:nth-child(3) { margin-right: 34px; }
+  nav a:nth-child(4) { text-decoration: none; margin-right: 6px; }
+  nav .here { font-weight: bold; margin-left: 8px; }
+
+  .tools {
+    margin: 31px 41px 4px 7px; padding: 8px 0 11px;
+    border-top: 1px solid #000; border-bottom: 1px dotted #000;
+  }
+  .tools label { font-size: 14px; margin-right: 6px; }
+  .tools input[type="search"] {
+    width: 237px; max-width: 62%; height: 24px; padding: 2px 4px;
+    border: 1px solid #000; background: #fff; color: #000; border-radius: 0;
+    font: inherit; font-size: 14px; vertical-align: middle;
+  }
+  button {
+    padding: 1px 9px; font: inherit; font-size: 13px;
+    background: #fff; color: #000; border: 1px solid #000; border-radius: 0; cursor: pointer;
+  }
+  button:active { text-decoration: underline; }
+  button[disabled] { color: #000; border-color: #000; cursor: default; text-decoration: line-through; }
+  #sortBtn { margin-left: 13px; vertical-align: middle; }
+  .tools .count { display: block; margin: 7px 0 0 183px; font-size: 12px; }
+
+  main { margin: 3px 29px 0 17px; }
+  .msg { border-bottom: 1px dotted #000; padding: 11px 0 13px; }
+  .msg:nth-child(2n) { margin-left: 34px; padding-top: 17px; }
+  .msg:nth-child(3n) { margin-right: 52px; font-size: 15px; padding-bottom: 8px; }
+  .msg:nth-child(4n) { margin-left: 9px; }
+  .msg:nth-child(5n) { padding-top: 6px; padding-bottom: 19px; }
+  .msg .meta { font-size: 12px; }
+  .msg .no { font-family: "Times New Roman", Times, serif; margin-right: 17px; }
+  .msg .name { font-size: 15px; font-weight: bold; margin-right: 9px; }
+  .msg .from { font-size: 13px; }
+  .msg .time { float: right; font-size: 12px; white-space: nowrap; padding-top: 3px; }
+  .msg:nth-child(3n) .time { float: none; margin-left: 23px; }
+  .msg p { margin: 5px 0 0 21px; white-space: pre-wrap; word-break: break-word; }
+  .msg:nth-child(2n) p { margin-left: 3px; }
+  .msg:nth-child(4n) p { margin-left: 38px; }
+  .msg .reply { margin: 8px 37px 1px 58px; font-size: 13px; }
+  .empty { margin-left: 120px; padding: 41px 0 29px; font-size: 15px; }
+
+  .pager { margin: 19px 73px 0 0; text-align: right; font-size: 13px; }
+  .pager button { margin: 0 7px; }
+  #pageInfo { margin: 0 3px; }
+
+  section.write { margin: 47px 18px 0 63px; padding-top: 14px; border-top: 1px solid #000; }
+  section.write h2 {
+    margin: 0 0 0 5px; font-family: SimHei, "黑体", sans-serif;
+    font-size: 19px; letter-spacing: 2px;
+  }
+  section.write .tip { margin: 3px 0 19px 34px; font-size: 12px; }
+  .field { margin-bottom: 9px; }
+  .field label { display: inline-block; width: 76px; font-size: 14px; vertical-align: top; padding-top: 3px; }
+  .field + .field label { width: 69px; }
+  .field input, .field textarea {
+    padding: 2px 4px; font: inherit; font-size: 14px;
+    border: 1px solid #000; background: #fff; color: #000; border-radius: 0;
+  }
+  .field input { width: 186px; max-width: 70%; height: 25px; }
+  .field textarea { width: 438px; max-width: calc(100% - 76px); min-height: 88px; resize: vertical; line-height: 1.6; }
+  .submit { margin-left: 79px; padding: 3px 21px; font-size: 14px; }
+  #formNote { margin: 11px 0 0 84px; font-size: 13px; min-height: 1.6em; }
+
+  #ending {
+    display: none; margin: 38px 44px 0 23px; padding: 19px 0 7px;
+    background: #fff; color: #000;
+    border-top: 1px solid #000; border-bottom: 1px solid #000;
+  }
+  #ending.show { display: block; }
+  #ending h2 { margin: 0 0 14px 167px; font-size: 20px; letter-spacing: 4px; }
+  #ending p { margin: 0 0 11px; text-indent: 2em; font-size: 15px; }
+  #ending .phrase {
+    margin: 23px 0 19px 118px; padding: 13px 0 11px 17px;
+    border-top: 1px dotted #000; border-bottom: 1px dotted #000;
+    font-size: 21px; font-weight: bold; line-height: 1.7;
+  }
+  #ending .sign { text-align: right; margin-right: 31px; text-indent: 0; }
+
+  footer {
+    margin: 63px 97px 0 8px; padding-top: 9px; border-top: 1px solid #000;
+    font-size: 12px; line-height: 1.9; text-align: center;
+  }
+  .counter { font-family: "Times New Roman", Times, serif; letter-spacing: 2px; }
+
+  @media (max-width: 560px) {
+    .wrap { padding: 8px 10px 48px 14px; }
+    header { margin-right: 18px; }
+    header h1 { margin-left: 34px; font-size: 26px; }
+    header .en { margin-left: 41px; }
+    header .welcome { margin-left: 6px; }
+    .statusbar > span:first-child { margin-right: 17px; }
+    nav { margin-left: 17px; line-height: 2; }
+    .tools { margin: 24px 4px 4px 2px; }
+    .tools input[type="search"] { width: 56%; font-size: 16px; }
+    .tools .count { margin-left: 74px; }
+    main { margin: 3px 6px 0 4px; }
+    .msg:nth-child(2n) { margin-left: 14px; }
+    .msg:nth-child(3n) { margin-right: 8px; }
+    .msg:nth-child(4n) p { margin-left: 17px; }
+    .msg .time { float: none; display: block; margin-left: 21px; padding-top: 0; }
+    .msg .reply { margin-left: 29px; margin-right: 6px; }
+    .empty { margin-left: 31px; }
+    .pager { margin-right: 9px; }
+    section.write { margin: 36px 2px 0 9px; }
+    section.write .tip { margin-left: 11px; }
+    .field label, .field + .field label { display: block; width: auto; padding-top: 0; margin-bottom: 3px; }
+    .field input, .field textarea { font-size: 16px; }
+    .field textarea { width: 100%; max-width: 100%; }
+    .submit { margin-left: 23px; }
+    #formNote { margin-left: 4px; }
+    #ending { margin: 30px 6px 0 8px; }
+    #ending h2 { margin-left: 38px; }
+    #ending .phrase { margin-left: 24px; font-size: 19px; }
+    footer { margin: 48px 12px 0 2px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sheet">
+    <header>
+      <h1>访客留言簿</h1>
+      <div class="en">GUESTBOOK</div>
+      <p class="welcome">欢迎来到我的小站。路过的话，请留个脚印吧。</p>
+    </header>
+    <div class="statusbar">
+      <span>您是第 <b>23163</b> 位访客</span>
+      <span>本站时间 <span id="clock">06:00:00</span></span>
+      <span>最后更新：2019-11-02</span>
+    </div>
+    <nav>
+      <a href="#" data-dead>首页</a>
+      <a href="#" data-dead>日记</a>
+      <a href="#" data-dead>相册</a>
+      <a href="#" data-dead>友情链接</a>
+      <span class="here">留言簿</span>
+    </nav>
+
+    <div class="tools">
+      <label for="q">查找留言</label>
+      <input id="q" type="search" placeholder="输入昵称、关键词或时间……" autocomplete="off" />
+      <button id="sortBtn" type="button">按时间：新 → 旧</button>
+      <span class="count" id="count"></span>
+    </div>
+
+    <main id="list" aria-live="polite"></main>
+    <div class="pager">
+      <button id="prevBtn" type="button">上一页</button>
+      <span id="pageInfo"></span>
+      <button id="nextBtn" type="button">下一页</button>
+    </div>
+
+    <div id="ending" tabindex="-1">
+      <h2>没 说 完 的 话</h2>
+      <p>你写下了那句话。</p>
+      <p>这么多年，我把脚印留在很多地方：一串对不上的数字、一班没有到达的航班、一条没有季节的记录、一本借不走的书……它们单独看都像出错了，只有把它们排在一起，才看得出它们在指同一个地方。</p>
+      <p>那个地方，东边看不到日出，西边看不到日落。钟停在六点，季节停在原地，来的人以为自己只是路过，走的时候却把一句话留在了这里。</p>
+      <div class="phrase">时间静止之处<br />生命仍在呼唤</div>
+      <p>现在你听见了。留言簿的最后一页，就交给你了——你看，站里的时间，刚刚开始往前走了。</p>
+      <p class="sign">—— 留下这些脚印的人</p>
+    </div>
+
+    <section class="write" id="writeBox">
+      <h2>写 留 言</h2>
+      <p class="tip">留言提交后需经站长审核才会显示。请文明留言，勿留联系方式。</p>
+      <form id="form">
+        <div class="field">
+          <label for="nick">您的昵称</label>
+          <input id="nick" type="text" maxlength="20" placeholder="路过的朋友" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="content">留言内容</label>
+          <textarea id="content" maxlength="300" placeholder="想说的话，写在这里……"></textarea>
+        </div>
+        <button class="submit" type="submit">提 交 留 言</button>
+        <p id="formNote" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <footer>
+      本站建于 2007 年 · 最佳分辨率 1024×768<br />
+      访客计数 <span class="counter" id="counter">0023163</span> · 谢谢每一位路过的人
+    </footer>
+  </div>
+</div>
+
+<script>
+(function () {
+  // [昵称, 来自, 日期时间, 内容, 站长回复(可选)]
+  var DATA = [
+    ["小桥流水", "江苏苏州", "2007-05-14 21:36", "站长你好，偶然搜到你的小站，背景音乐很好听，是什么曲子？", "是《故乡的原风景》，谢谢喜欢。"],
+    ["夜行者", "北京", "2007-08-02 23:51", "路过，踩一脚。日记写得不错，继续更新啊。"],
+    ["蓝蓝的天", "山东青岛", "2007-11-19 19:04", "互踩互踩！我的小站也刚建好，有空来玩~", "去看过了，照片拍得真好。"],
+    ["阿哲", "广东深圳", "2008-01-27 22:18", "新年快乐！祝小站越办越好。"],
+    ["时光机", "上海", "2008-03-09 06:00", "时隔半年又搜到了这个站，界面一点没变，难得。"],
+    ["麦田守望", "河南郑州", "2008-06-21 20:47", "夏至了，站长那边热不热？我们这儿已经三十五度了。"],
+    ["间歇性失眠", "四川成都", "2008-09-15 06:00", "间歇性地想起这个小站，今天特意翻出来看看，居然还在。"],
+    ["老陈", "湖北武汉", "2009-02-11 12:30", "相册里那张雪山的照片是在哪儿拍的？看着不像咱们这边。", "是很多年前在高原上拍的，记不清具体位置了。"],
+    ["静水流深", "浙江杭州", "2009-05-30 06:00", "静夜里打开这个页面，音乐一响，心就静下来了。"],
+    ["旅行青蛙", "云南昆明", "2009-10-03 17:22", "国庆去爬山了，山顶的风特别大，吹得人站不稳。"],
+    ["止步于此", "陕西西安", "2010-04-18 06:00", "止步于此，留个脚印。你的日记我从头看到尾了。"],
+    ["小满", "湖南长沙", "2010-08-25 21:09", "站长最近怎么不更新日记了？忙什么呢？", "在忙一些说来话长的事，会回来的。"],
+    ["之前来过", "辽宁大连", "2011-01-06 06:00", "之前来过一次，那时候留言簿还没这么多页呢。"],
+    ["北风那个吹", "黑龙江哈尔滨", "2011-12-24 20:15", "平安夜快乐！我们这儿下大雪了，站长那边呢？"],
+    ["处处留心", "福建厦门", "2012-03-17 06:00", "处处都是新网站了，还在坚持更新的个人站不多了，珍惜。"],
+    ["小鱼儿", "广东广州", "2012-07-08 15:44", "友情链接里有几个已经打不开了，站长记得清理一下哦。", "谢谢提醒，周末就清理。"],
+    ["生活家", "天津", "2013-02-14 06:00", "生活再忙，也要记得回来看看老朋友。情人节快乐。"],
+    ["大刘", "河北石家庄", "2013-09-01 09:27", "开学了，又要忙起来了。开学前来踩一脚。"],
+    ["命中注定", "安徽合肥", "2014-05-20 06:00", "命中注定会再回来这个站的，每次都是。520快乐。"],
+    ["秋天的童话", "吉林长春", "2014-10-11 18:33", "叶子黄了，站长相册里那片林子现在应该也黄了吧。"],
+    ["仍然在路上", "甘肃兰州", "2015-04-05 06:00", "仍然在路上，走到哪儿都记得这个小站。清明安康。"],
+    ["老地方", "山西太原", "2015-11-28 22:56", "好久没来了，留言簿都翻到这么后面了。"],
+    ["在水一方", "江西南昌", "2016-06-16 06:00", "在水一方，遥祝安好。站长的日记停在去年了，还好吗？"],
+    ["小确幸", "重庆", "2016-12-31 23:58", "跨年啦！新的一年也要好好更新哦。"],
+    ["呼叫站长", "新疆乌鲁木齐", "2017-08-19 06:00", "呼叫站长，呼叫站长，收到请回复。好久不见啦。", "收到。一直都在，只是话越来越少了。"],
+    ["过客", "内蒙古呼和浩特", "2018-03-22 14:10", "路过，留个脚印就走。"],
+    ["唤醒回忆", "贵州贵阳", "2018-10-07 06:00", "唤醒了好多回忆啊，这个站陪我从学生时代到现在。"],
+    ["新访客", "海南海口", "2019-05-12 16:41", "第一次来，网站做得很有年代感，收藏了。"],
+    ["路人甲", "广西桂林", "2019-09-30 20:08", "国庆快乐！站长假期去哪儿玩？"],
+    ["", "", "— — — — 06:00", "如果你读到了这里，说明你已经走了很长的路。\n东边没有升起，西边也没有落下，钟一直停在六点。\n把在我之前、所有停在六点的留言，按日子排好，读它们各自的第一个字。\n那句话，就是最后一道门。把它写在下面，我就把没说完的话说完。"]
+  ];
+
+  var listEl = document.getElementById("list");
+  var countEl = document.getElementById("count");
+  var qEl = document.getElementById("q");
+  var sortBtn = document.getElementById("sortBtn");
+  var prevBtn = document.getElementById("prevBtn");
+  var nextBtn = document.getElementById("nextBtn");
+  var pageInfo = document.getElementById("pageInfo");
+  var PAGE = 8;
+  var page = 1, newestFirst = true, unlocked = false;
+  var extra = []; // 本次访问中提交、待审核的留言
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function current() {
+    var q = qEl.value.trim().toLowerCase();
+    var rows = DATA.map(function (r, i) { return { r: r, i: i }; });
+    if (q) {
+      rows = rows.filter(function (x) {
+        return x.r.join(" ").toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    rows.sort(function (a, b) { return newestFirst ? b.i - a.i : a.i - b.i; });
+    return rows;
+  }
+
+  function render() {
+    var rows = current();
+    var pages = Math.max(1, Math.ceil(rows.length / PAGE));
+    if (page > pages) page = pages;
+    var slice = rows.slice((page - 1) * PAGE, page * PAGE);
+    countEl.textContent = "共 " + rows.length + " 条留言";
+    if (!slice.length) {
+      listEl.innerHTML = '<div class="empty">没有找到这样的留言。<br />换个关键词试试？</div>';
+    } else {
+      listEl.innerHTML = slice.map(function (x) {
+        var r = x.r, unsigned = !r[0];
+        var html = '<article class="msg' + (unsigned ? " unsigned" : "") + '">';
+        html += '<div class="meta"><span class="no">No.' + (x.i + 1) + "</span>";
+        html += '<span class="name">' + (unsigned ? "（无署名）" : esc(r[0])) + "</span>";
+        if (r[1]) html += '<span class="from">来自 ' + esc(r[1]) + "</span>";
+        html += '<span class="time">' + esc(r[2]) + "</span></div>";
+        html += "<p>" + esc(r[3]) + "</p>";
+        if (r[4]) html += '<div class="reply"><b>站长回复：</b>' + esc(r[4]) + "</div>";
+        html += "</article>";
+        return html;
+      }).join("");
+    }
+    if (extra.length && !qEl.value.trim()) {
+      listEl.innerHTML += extra.map(function (m) {
+        return '<article class="msg pending"><div class="meta"><span class="no">No.' +
+          (DATA.length + m.n) + '</span><span class="name">' + esc(m.nick) +
+          '</span><span class="from">（审核中）</span><span class="time">' + esc(m.time) +
+          "</span></div><p>" + esc(m.text) + "</p></article>";
+      }).join("");
+    }
+    pageInfo.textContent = "第 " + page + " / " + pages + " 页";
+    prevBtn.disabled = page <= 1;
+    nextBtn.disabled = page >= pages;
+  }
+
+  qEl.addEventListener("input", function () { page = 1; render(); });
+  sortBtn.addEventListener("click", function () {
+    newestFirst = !newestFirst;
+    sortBtn.textContent = newestFirst ? "按时间：新 → 旧" : "按时间：旧 → 新";
+    page = 1; render();
+  });
+  prevBtn.addEventListener("click", function () { if (page > 1) { page--; render(); window.scrollTo(0, 0); } });
+  nextBtn.addEventListener("click", function () { page++; render(); window.scrollTo(0, 0); });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-dead]"), function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      document.getElementById("formNote").textContent = "该页面已归档，暂时无法打开。留言簿还在。";
+      document.getElementById("writeBox").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+
+  // 站内时钟：一直停在 06:00:00，解开之后才开始走
+  var clockEl = document.getElementById("clock");
+  var secs = 0, timer = null;
+  function tick() {
+    secs++;
+    var s = secs % 60, m = Math.floor(secs / 60) % 60, h = 6 + Math.floor(secs / 3600);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    clockEl.textContent = p(h) + ":" + p(m) + ":" + p(s);
+  }
+
+  var form = document.getElementById("form");
+  var note = document.getElementById("formNote");
+  var attempts = 0;
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nick = document.getElementById("nick").value.trim() || "路过的朋友";
+    var text = document.getElementById("content").value.trim();
+    if (!text) { note.textContent = "留言内容不能为空哦。"; return; }
+    var norm = text.replace(/[\s，。！？、；：,.!?;:""''「」『』《》…—\-~～]/g, "");
+    if (norm === "时间静止之处生命仍在呼唤" || norm === "时间静止的地方生命仍在呼唤") {
+      if (!unlocked) {
+        unlocked = true;
+        var ending = document.getElementById("ending");
+        ending.classList.add("show");
+        document.getElementById("counter").textContent = "0023164";
+        timer = setInterval(tick, 1000);
+        note.textContent = "留言已通过审核。";
+        ending.scrollIntoView({ behavior: "smooth", block: "center" });
+        ending.focus({ preventScroll: true });
+      } else {
+        note.textContent = "这句话，已经留在这里了。";
+      }
+      return;
+    }
+    attempts++;
+    var now = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    extra.push({
+      n: extra.length + 1, nick: nick, text: text,
+      time: now.getFullYear() + "-" + p(now.getMonth() + 1) + "-" + p(now.getDate()) +
+            " " + p(now.getHours()) + ":" + p(now.getMinutes())
+    });
+    document.getElementById("content").value = "";
+    render();
+    if ((norm.indexOf("时间") !== -1 || norm.indexOf("生命") !== -1) && attempts >= 2) {
+      note.textContent = "留言已提交，等待审核。（……好像还差一点。再看看停在六点的那些留言，第一个字连起来读。）";
+    } else {
+      note.textContent = "留言已提交，等待站长审核。谢谢你的脚印。";
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

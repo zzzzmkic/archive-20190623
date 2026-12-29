@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>收件箱 - 免费邮箱</title>
+<style>
+  *{box-sizing:border-box}
+  html{background:#fff}
+  body{
+    margin:0;background:#fff;color:#000;
+    font-family:"SimSun","Songti SC",serif;
+    font-size:14px;line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  a{color:#000}
+  button,input,select{font:inherit;color:#000;background:#fff}
+  button{min-height:36px;border:1px solid #000;padding:2px 12px;cursor:pointer;border-radius:0}
+  button:active{background:#000;color:#fff}
+  input[type="text"]{min-height:36px;border:1px solid #000;padding:3px 6px;border-radius:0}
+  input::placeholder{color:#000;opacity:1}
+  .wrap{max-width:980px;margin:0 auto;padding:0 10px 28px}
+  /* ---- 顶栏：故意不齐 ---- */
+  .topbar{border-bottom:1px solid #000;padding:7px 2px 5px;font-size:12px}
+  .topbar .r{float:right}
+  .topbar a{padding:8px 2px;display:inline-block}
+  .masthead{padding:14px 0 4px 6px}
+  .masthead .logo{font-size:30px;font-weight:bold;letter-spacing:3px}
+  .masthead .logo small{font-size:12px;font-weight:normal;letter-spacing:0;margin-left:9px}
+  .masthead .who{font-size:13px;margin:3px 0 0 42px}
+  .notice{border:1px solid #000;padding:5px 9px;margin:11px 18px 0 3px;font-size:12.5px}
+  .notice b{font-size:13px}
+  /* ---- 主体两栏，宽度对不齐是故意的 ---- */
+  .cols{display:flex;gap:14px;margin-top:13px;align-items:flex-start}
+  .side{width:163px;flex:0 0 163px;border:1px solid #000;padding:8px 0 10px}
+  .side .write{display:block;margin:2px 10px 9px;text-align:center;border:1px solid #000;
+    padding:7px 0;text-decoration:none;font-weight:bold}
+  .side ul{list-style:none;margin:0;padding:0}
+  .side li a{display:block;padding:7px 10px 7px 16px;text-decoration:none;min-height:36px}
+  .side li a.cur{font-weight:bold;text-decoration:underline}
+  .side li a .n{float:right}
+  .side hr{border:0;border-top:1px solid #000;margin:9px 8px}
+  .side .cap{font-size:12px;padding:0 10px;line-height:1.7}
+  .capbar{border:1px solid #000;height:10px;margin:3px 10px 2px;position:relative}
+  .capbar i{position:absolute;left:0;top:0;bottom:0;width:71%;
+    background:repeating-linear-gradient(45deg,#000 0 1px,#fff 1px 5px)}
+  .main{flex:1;min-width:0}
+  .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 7px 2px}
+  .toolbar .sp{flex:1}
+  .toolbar input{width:168px}
+  .sysmsg{border:1px dashed #000;padding:5px 9px;margin:0 0 8px;font-size:13px;display:none}
+  table{width:100%;border-collapse:collapse;border:1px solid #000}
+  th,td{border-bottom:1px solid #000;padding:7px 7px;text-align:left;vertical-align:top}
+  th{font-size:12.5px;border-bottom:2px solid #000;white-space:nowrap}
+  td.date,td.size{white-space:nowrap;font-size:12.5px}
+  tr.mail{cursor:pointer}
+  tr.mail td{min-height:36px}
+  tr.unread td{font-weight:bold}
+  tr.mail:hover td{text-decoration:underline}
+  .subj{word-break:break-all}
+  .subj a.open{display:inline-block;padding:6px 2px;min-height:36px;text-decoration:none}
+  tr.unread .subj a.open{font-weight:bold}
+  .pager{font-size:12.5px;margin:8px 0 0 4px}
+  .pager a{padding:8px 3px;display:inline-block}
+  .empty{border:1px solid #000;padding:26px 14px;text-align:center}
+  /* ---- 读信 ---- */
+  .reader{border:1px solid #000;padding:0 0 18px}
+  .reader .rhead{border-bottom:1px solid #000;padding:10px 13px 8px}
+  .reader h1{font-size:19px;margin:0 0 8px;font-weight:bold;word-break:break-all}
+  .reader .meta{font-size:13px;line-height:1.85}
+  .reader .meta span{display:inline-block;width:64px}
+  .reader .body{padding:16px 15px 6px;white-space:pre-wrap;word-break:break-all;min-height:120px}
+  .attach{margin:14px 15px 0;border-top:1px dashed #000;padding-top:10px;font-size:13.5px}
+  .attach button{border:0;text-decoration:underline;padding:8px 2px;min-height:36px}
+  .rtools{margin:0 0 7px 2px;display:flex;gap:6px;flex-wrap:wrap}
+  .foot{margin-top:34px;border-top:1px solid #000;padding-top:8px;font-size:12px;line-height:1.9}
+  .foot a{padding:6px 1px}
+  @media (max-width:640px){
+    .cols{flex-direction:column}
+    .side{width:100%;flex:none}
+    .side ul{display:flex;flex-wrap:wrap}
+    .side li{flex:1 1 30%}
+    .side li a{padding-left:10px}
+    .side li a .n{float:none;margin-left:4px}
+    .main{width:100%}
+    td.size,th.size{display:none}
+    .masthead .who{margin-left:8px}
+    .notice{margin-right:2px}
+    .toolbar input{flex:1;width:auto;min-width:110px}
+    td.date{font-size:11.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a href="#" data-dead>设为首页</a> | <a href="#" data-dead>加入收藏</a>
+    <span class="r"><a href="#" data-dead>设置</a> | <a href="#" data-dead>帮助中心</a> | <a href="#" data-dead>退出</a></span>
+  </div>
+
+  <div class="masthead">
+    <div class="logo">免费邮箱<small>mail.example.cn</small></div>
+    <div class="who">欢迎您，<b>user_0713</b>　上次登陆：2019-04-17 06:02　<a href="#" data-dead>修改密码</a></div>
+  </div>
+
+  <div class="notice"><b>【系统公告】</b>2013年5月1日至5月3日凌晨进行系统维护，期间收发邮件可能延迟，敬请谅解！！</div>
+
+  <div class="cols">
+    <div class="side">
+      <a class="write" href="#" id="writeBtn">写 信</a>
+      <ul id="folders"></ul>
+      <hr>
+      <div class="cap">邮箱容量：2G<br>已使用 1.42G（71%）</div>
+      <div class="capbar"><i></i></div>
+      <div class="cap">附件单封上限 20M<br><a href="#" data-dead>扩容&gt;&gt;</a></div>
+    </div>
+
+    <div class="main">
+      <div class="sysmsg" id="sysmsg"></div>
+
+      <div id="listView">
+        <div class="toolbar">
+          <button type="button" id="refreshBtn">刷 新</button>
+          <button type="button" id="readAllBtn">全部标为已读</button>
+          <span class="sp"></span>
+          <input type="text" id="kw" placeholder="搜索邮件主题/发件人">
+          <button type="button" id="searchBtn">搜 索</button>
+        </div>
+        <div id="listBox"></div>
+        <div class="pager" id="pager"></div>
+      </div>
+
+      <div id="readView" style="display:none">
+        <div class="rtools">
+          <button type="button" id="backBtn">&lt;&lt; 返回收件箱</button>
+          <button type="button" id="replyBtn">回 复</button>
+          <button type="button" id="fwdBtn">转 发</button>
+          <button type="button" id="delBtn">删 除</button>
+        </div>
+        <div class="reader">
+          <div class="rhead">
+            <h1 id="rSubj"></h1>
+            <div class="meta">
+              <div><span>发件人：</span><b id="rFrom"></b></div>
+              <div><span>时　间：</span><span id="rDate" style="width:auto"></span></div>
+              <div><span>收件人：</span>user_0713@mail.example.cn</div>
+            </div>
+          </div>
+          <div class="body" id="rBody"></div>
+          <div class="attach" id="rAttach" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    友情连结：<a href="#" data-dead>天气预报</a> | <a href="#" data-dead>列车时刻</a> | <a href="#" data-dead>常用电话</a> | <a href="#" data-dead>在线翻译</a><br>
+    © 2005-2019 免费邮箱　建议使用 IE 浏览器、1024×768 分辨率浏览　您是第 0000713 位用户<br>
+    本邮箱为个人存档页面，邮件内容以服务器记录为准。
+  </div>
+</div>
+
+<script>
+var MAILS = [
+  {id:1, folder:"inbox", from:"市电力公司 <notice@power.example.cn>", subj:"【电费通知】您本月电费已出账，请及时缴纳",
+   date:"2019-04-15 09:31", size:"8K", unread:false,
+   body:"尊敬的用户：\n\n您户号尾号 4729 本月用电量 186 度，应缴电费 96.72 元，请于 4 月 25 日前通过营业厅或银行代扣缴纳，逾期将产生违约金。\n\n如已缴费请忽略本邮件。本邮件由系统自动发送，请勿直接回复。"},
+  {id:2, folder:"inbox", from:"老周 <zhouwei88@mail.example.cn>", subj:"同学聚会改到下个月了",
+   date:"2019-04-11 21:47", size:"3K", unread:false,
+   body:"在吗？聚会原定这个月底，班长说好几个人出差，改到下个月第二个周六了，还是老地方那家饭馆。\n\n你要是来提前跟我说一声，我好统计人数。家属也可以带。"},
+  {id:3, folder:"inbox", from:"M.F. <m.f@mail.example.cn>", subj:"",
+   date:"2019-04-07 06:00", size:"163K", unread:true,
+   body:"163", attach:"巡护记录表.pdf"},
+  {id:4, folder:"inbox", from:"购物网 <order@shop.example.cn>", subj:"您的订单已发货（订单号尾号 8841）",
+   date:"2019-04-02 16:08", size:"12K", unread:false,
+   body:"您购买的商品已由仓库发出，预计 3-5 天送达，请保持电话畅通。\n\n签收前请当面验货，如外包装破损请拒收并联系客服。"},
+  {id:5, folder:"inbox", from:"论坛管理员 <admin@bbs.example.cn>", subj:"欢迎注册高原徒步论坛，请激活您的账号",
+   date:"2019-03-28 22:15", size:"5K", unread:false,
+   body:"user_0713，您好：\n\n感谢您注册高原徒步论坛。请点击邮件中的激活连结完成验证，链接 48 小时内有效。\n\n发帖前请先阅读版规，新手区有置顶的装备清单帖。"},
+  {id:6, folder:"inbox", from:"天气预报 <weather@met.example.cn>", subj:"本周天气：周四起降温，注意添衣",
+   date:"2019-03-25 07:00", size:"6K", unread:false,
+   body:"预计本周四起受冷空气影响，气温下降 6-8 度，伴有大风。周末转晴。\n\n您订阅的城市：本市。如需退订请回复 TD。"},
+  {id:7, folder:"inbox", from:"表姐 <jie_jie@mail.example.cn>", subj:"照片发你了",
+   date:"2019-03-19 20:03", size:"2.1M", unread:false, attach:"IMG_2041.jpg",
+   body:"过年拍的照片挑了几张发你，附件里是全家福那张，打印出来给姥姥一份。\n\n你那台相机借我用用呗，下个月去旅游。"},
+  {id:8, folder:"inbox", from:"银行电子账单 <statement@bank.example.cn>", subj:"3月信用卡电子账单已生成",
+   date:"2019-03-12 08:44", size:"18K", unread:false,
+   body:"您尾号 3310 的信用卡 3 月账单已生成，应还金额请登录网银查询，还款日为每月 28 日。\n\n请勿将验证码告知任何人，银行不会以任何理由索要。"},
+  {id:9, folder:"inbox", from:"物业服务中心 <wy@community.example.cn>", subj:"通知：本周六小区停水检修",
+   date:"2019-03-05 11:26", size:"4K", unread:false,
+   body:"因管道检修，本周六 9:00-15:00 小区临时停水，请提前储水。\n\n给您带来不便敬请谅解。物业电话见公告栏。"},
+  {id:10, folder:"sent", from:"user_0713 <user_0713@mail.example.cn>", subj:"Re: 同学聚会改到下个月了",
+   date:"2019-04-12 08:19", size:"2K", unread:false,
+   body:"收到，我应该能去，人数先算我一个。定了具体哪天再告诉我。"},
+  {id:11, folder:"draft", from:"user_0713 <user_0713@mail.example.cn>", subj:"（无主题）",
+   date:"2018-11-30 23:41", size:"1K", unread:false,
+   body:"明天记得把表格打出来带过去。"},
+  {id:12, folder:"spam", from:"幸运抽奖中心 <prize@lucky.example.cn>", subj:"恭喜您中奖！！！请尽快领取",
+   date:"2019-04-16 03:12", size:"9K", unread:false,
+   body:"恭喜您成为本期幸运用户，请点击链接填写个人信息领取奖品，逾期作废！！！"}
+];
+var FOLDERS = [
+  {key:"inbox", name:"收件箱"},
+  {key:"sent",  name:"已发送"},
+  {key:"draft", name:"草稿箱"},
+  {key:"spam",  name:"垃圾邮件"},
+  {key:"trash", name:"已删除"}
+];
+var curFolder = "inbox", curId = null;
+
+function $(id){return document.getElementById(id)}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function say(msg){var b=$("sysmsg");b.textContent=msg;b.style.display="block";
+  clearTimeout(say._t);say._t=setTimeout(function(){b.style.display="none"},4200)}
+
+function renderFolders(){
+  var html="";
+  FOLDERS.forEach(function(f){
+    var list=MAILS.filter(function(m){return m.folder===f.key});
+    var un=list.filter(function(m){return m.unread}).length;
+    html+='<li><a href="#" data-folder="'+f.key+'" class="'+(f.key===curFolder?"cur":"")+'">'
+      +f.name+(un?' <span class="n">('+un+')</span>':(list.length?' <span class="n">'+list.length+'</span>':""))
+      +'</a></li>';
+  });
+  $("folders").innerHTML=html;
+  Array.prototype.forEach.call($("folders").querySelectorAll("a"),function(a){
+    a.onclick=function(e){e.preventDefault();curFolder=a.getAttribute("data-folder");
+      $("kw").value="";showList();renderFolders()};
+  });
+}
+function showList(){
+  $("readView").style.display="none";$("listView").style.display="block";
+  var kw=$("kw").value.trim();
+  var list=MAILS.filter(function(m){return m.folder===curFolder})
+    .filter(function(m){return !kw||m.subj.indexOf(kw)>-1||m.from.indexOf(kw)>-1});
+  if(!list.length){
+    $("listBox").innerHTML='<div class="empty">'+(kw?"没有找到符合条件的邮件。":"该文件夹暂无邮件。")+'</div>';
+    $("pager").textContent="";return;
+  }
+  var html='<table><tr><th style="width:26%">发件人</th><th>主题</th>'
+    +'<th style="width:128px">日期</th><th class="size" style="width:56px">大小</th></tr>';
+  list.forEach(function(m){
+    html+='<tr class="mail'+(m.unread?" unread":"")+'" data-id="'+m.id+'" tabindex="0">'
+      +'<td>'+esc(m.from.split(" <")[0])+'</td>'
+      +'<td class="subj"><a href="#" class="open" data-id="'+m.id+'">'+(m.subj?esc(m.subj):"（无主题）")+'</a>'+(m.attach?"　[附件]":"")+'</td>'
+      +'<td class="date">'+m.date+'</td><td class="size">'+m.size+'</td></tr>';
+  });
+  html+='</table>';
+  $("listBox").innerHTML=html;
+  var fname=FOLDERS.filter(function(f){return f.key===curFolder})[0].name;
+  $("pager").innerHTML=fname+' 共 '+list.length+' 封　第 1 页/共 1 页　'
+    +'<a href="#" data-dead>上一页</a> <a href="#" data-dead>下一页</a>';
+  bindDead($("pager"));
+  Array.prototype.forEach.call($("listBox").querySelectorAll("tr.mail"),function(tr){
+    tr.onclick=function(){openMail(+tr.getAttribute("data-id"))};
+    tr.onkeydown=function(e){if(e.key==="Enter")openMail(+tr.getAttribute("data-id"))};
+  });
+  Array.prototype.forEach.call($("listBox").querySelectorAll("a.open"),function(a){
+    a.onclick=function(e){e.preventDefault();e.stopPropagation();openMail(+a.getAttribute("data-id"))};
+  });
+}
+function openMail(id){
+  var m=MAILS.filter(function(x){return x.id===id})[0];if(!m)return;
+  curId=id;m.unread=false;
+  $("listView").style.display="none";$("readView").style.display="block";
+  $("rSubj").textContent=m.subj||"（无主题）";
+  $("rFrom").textContent=m.from;
+  $("rDate").textContent=m.date;
+  $("rBody").textContent=m.body;
+  if(m.attach){
+    $("rAttach").style.display="block";
+    $("rAttach").innerHTML='附件：<button type="button" id="attBtn">'+esc(m.attach)+'</button>';
+    $("attBtn").onclick=function(){say("服务器繁忙，附件暂时无法下载，请稍后再试。")};
+  }else{$("rAttach").style.display="none";$("rAttach").innerHTML=""}
+  renderFolders();
+  window.scrollTo(0,0);
+}
+function bindDead(root){
+  Array.prototype.forEach.call((root||document).querySelectorAll("[data-dead]"),function(a){
+    a.onclick=function(e){e.preventDefault();say("该功能已停止服务，敬请谅解。")};
+  });
+}
+$("backBtn").onclick=function(){showList();renderFolders()};
+$("replyBtn").onclick=function(){say("该邮箱已停止对外发送，回复功能不可用。")};
+$("fwdBtn").onclick=function(){say("该邮箱已停止对外发送，转发功能不可用。")};
+$("delBtn").onclick=function(){
+  var m=MAILS.filter(function(x){return x.id===curId})[0];
+  if(m){m.folder = (m.folder==="trash" ? "gone" : "trash");}
+  say("邮件已删除。");curFolder="inbox";showList();renderFolders();
+};
+$("writeBtn").onclick=function(e){e.preventDefault();say("该邮箱已停止对外发送，写信功能不可用。")};
+$("refreshBtn").onclick=function(){showList();say("已刷新，没有新邮件。")};
+$("readAllBtn").onclick=function(){
+  MAILS.forEach(function(m){if(m.folder===curFolder)m.unread=false});
+  showList();renderFolders();say("已全部标为已读。");
+};
+$("searchBtn").onclick=showList;
+$("kw").onkeydown=function(e){if(e.key==="Enter")showList()};
+bindDead(document);
+renderFolders();showList();
+</script>
+</body>
+</html>

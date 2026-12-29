@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>高原植物标本数据库 — 标本检索</title>
+<style>
+  /* 人工维护的老站排版:宋体正文、黑体标题、表格线框、间距参差 */
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:#fff;color:#000;
+    font-family:SimSun,"宋体","Songti SC",serif;
+    font-size:13px;line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select{font-family:SimSun,"宋体",serif;color:#000;background:#fff;border-radius:0}
+  button{cursor:pointer}
+  a{color:#000}
+  input::placeholder{color:#000}
+  .serif{font-family:SimHei,"黑体","Heiti SC",sans-serif;font-weight:400}
+  :focus-visible{outline:1px dotted #000;outline-offset:2px}
+
+  /* 顶部一行小字 */
+  .topstrip{font-size:12px;border-bottom:1px dotted #000}
+  .topstrip .in{max-width:980px;margin:0 auto;padding:4px 10px 3px;display:flex;gap:8px 34px;flex-wrap:wrap}
+  .topstrip span{white-space:nowrap}
+  .topstrip span:last-child{margin-left:auto}
+
+  /* 站头:标志、站名、右侧小统计框,高低不齐 */
+  header{border-bottom:1px solid #000}
+  .head-in{max-width:980px;margin:0 auto;padding:14px 10px 9px 16px;display:flex;gap:13px;align-items:flex-start}
+  .mark{flex:0 0 auto;width:52px;height:52px;margin-top:3px;border:1px solid #000;display:grid;place-items:center;background:#fff}
+  .head-txt h1{margin:1px 0 0;font-size:25px;letter-spacing:3px;font-weight:400}
+  .head-txt .en{margin:3px 0 0 2px;font-family:"Times New Roman",Times,serif;font-size:12.5px;font-style:italic}
+  .head-txt .sub{margin:7px 0 0 1px;font-size:12.5px;text-indent:2em}
+  .head-meta{margin-left:auto;margin-top:9px;border:1px dotted #000;padding:5px 11px 6px 9px;text-align:left;font-size:12px;line-height:1.7;white-space:nowrap}
+  .head-meta b{font-family:"Times New Roman",Times,serif;font-size:16px}
+
+  /* 导航:一排文字链,竖线分隔 */
+  nav{max-width:980px;margin:2px auto 0;padding:5px 10px 6px 14px;border-top:1px solid #000;border-bottom:3px double #000;display:flex;flex-wrap:wrap}
+  nav button{border:none;background:#fff;padding:1px 15px 1px 0;margin-right:15px;font-family:SimHei,"黑体",sans-serif;font-size:14px}
+  nav button:not(:last-child){border-right:1px dotted #000}
+  nav button.on{font-weight:700;text-decoration:underline}
+  nav button:hover{text-decoration:underline}
+
+  /* 滚动公告 */
+  .notice{max-width:980px;margin:0 auto;padding:4px 10px 2px 14px;display:flex;gap:6px;font-size:12.5px;align-items:baseline}
+  .notice b{font-family:SimHei,"黑体",sans-serif;font-weight:400;white-space:nowrap}
+  .notice marquee{flex:1}
+
+  /* 主体:左窄栏 + 右内容,栏距不讲究 */
+  .wrap{max-width:980px;margin:0 auto;padding:11px 10px 6px 14px;display:grid;grid-template-columns:206px 1fr;gap:15px;align-items:start}
+  .panel{border:1px solid #000;background:#fff}
+  .panel h2{margin:0;padding:4px 8px 5px;font-size:14.5px;border-bottom:1px solid #000}
+  .panel h2::before{content:"■ ";font-size:9px;vertical-align:3px}
+  .panel .bd{padding:8px 9px 10px 11px}
+  .side .panel{margin-bottom:13px}
+  .side .panel:nth-child(2){margin-bottom:26px}
+  .side .panel:nth-child(3) h2{font-size:13.5px}
+
+  /* 分类名录 */
+  .famlist{list-style:none;margin:0;padding:3px 7px 6px 9px}
+  .famlist li{border-bottom:1px dotted #000}
+  .famlist li:last-child{border-bottom:none}
+  .famlist button{width:100%;display:flex;justify-content:space-between;align-items:baseline;background:#fff;border:none;padding:4px 2px 3px 13px;text-align:left;font-size:13px}
+  .famlist button:hover{text-decoration:underline}
+  .famlist button.on{font-weight:700}
+  .famlist button.on span:first-child{text-decoration:underline}
+  .famlist .n{font-family:"Times New Roman",Times,serif;font-size:12px}
+
+  /* 公告与概览 */
+  .news{list-style:none;margin:0;padding:0;font-size:12.5px}
+  .news li{padding:5px 0 6px;border-bottom:1px dotted #000}
+  .news li:last-child{border-bottom:none;padding-bottom:1px}
+  .news .d{font-family:"Times New Roman",Times,serif;font-size:12px;margin-right:5px}
+  .news .d::before{content:"["}
+  .news .d::after{content:"]"}
+  .small{font-size:12.5px}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;text-align:center}
+  .stat-grid>div{border:1px dotted #000;padding:6px 2px 5px;margin:0 -1px -1px 0}
+  .stat-grid b{display:block;font-family:"Times New Roman",Times,serif;font-size:17px;line-height:1.25}
+  .stat-grid span{font-size:12px}
+
+  /* 检索表单:像一张填表 */
+  .search .bd{display:grid;grid-template-columns:2.2fr 1fr .85fr;gap:9px 23px;padding:11px 15px 13px 10px}
+  label.f{display:block;font-size:12.5px}
+  label.f input,label.f select{width:100%;height:24px;margin-top:3px;padding:1px 5px;border:1px solid #000;background:#fff;font-size:13px}
+  label.f input:focus,label.f select:focus{outline:1px dotted #000;outline-offset:1px}
+  .search .ops{grid-column:1/-1;display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:3px}
+  .btn{background:#fff;color:#000;border:1px solid #000;padding:3px 24px;font-family:SimHei,"黑体",sans-serif;font-size:14px}
+  .btn:hover{text-decoration:underline}
+  .btn.ghost{padding:3px 11px;font-family:SimSun,"宋体",serif;font-size:12.5px}
+  .count{margin-left:auto;font-size:12.5px}
+  .count b{font-family:"Times New Roman",Times,serif;font-size:15px;text-decoration:underline}
+
+  /* 结果表:全框线 */
+  .tbl-panel{margin-top:19px}
+  table{width:calc(100% - 12px);margin:8px 6px 2px;border-collapse:collapse;font-size:12.5px}
+  thead th{border:1px solid #000;text-align:center;padding:4px 6px;font-family:SimHei,"黑体",sans-serif;font-weight:400;font-size:13px;white-space:nowrap}
+  tbody td{border:1px solid #000;padding:5px 6px;vertical-align:top}
+  tbody td:first-child{padding-left:9px}
+  tbody tr{cursor:pointer}
+  tbody tr:hover .sp{text-decoration:underline}
+  .acc{font-family:"Times New Roman",Times,serif;font-size:12px;white-space:nowrap}
+  .sp{font-weight:700}
+  .la{display:block;font-family:"Times New Roman",Times,serif;font-style:italic;font-weight:400;font-size:12.5px}
+  .tag{white-space:nowrap}
+  .tag.wait{font-weight:700;text-decoration:underline}
+  .empty{padding:26px 10px 30px;text-align:center}
+  .pager{display:flex;align-items:center;gap:9px;padding:5px 9px 10px 13px;font-size:12.5px;flex-wrap:wrap}
+  .pager button{background:#fff;border:1px solid #000;padding:2px 13px;font-size:12.5px}
+  .pager button:hover:not(:disabled){text-decoration:underline}
+  .pager button:disabled{border-style:dotted;cursor:default}
+  .pager .pg{margin-left:auto;font-family:"Times New Roman",Times,serif}
+
+  /* 页脚 */
+  footer{margin-top:27px;border-top:3px double #000}
+  .foot-in{max-width:980px;margin:0 auto;padding:13px 10px 16px 21px;display:grid;grid-template-columns:1.55fr .85fr 1.05fr;gap:7px 37px;font-size:12.5px}
+  footer h3{margin:0 0 6px;padding-bottom:3px;border-bottom:1px dotted #000;font-size:14px;font-weight:400}
+  footer p{margin:4px 0;text-indent:2em}
+  .flinks{max-width:980px;margin:0 auto;padding:7px 10px 3px 14px;border-top:1px dotted #000;font-size:12.5px}
+  .flinks u{margin-right:18px}
+  .foot-bar{border-top:1px solid #000;margin-top:9px}
+  .foot-bar .in{max-width:980px;margin:0 auto;padding:6px 10px 13px 14px;font-size:12px;display:flex;justify-content:space-between;gap:5px 22px;flex-wrap:wrap}
+  .counter{border:1px solid #000;padding:0 4px;font-family:"Times New Roman",Times,serif;letter-spacing:2px}
+
+  /* 标本详情:像弹出的旧窗口 */
+  .veil{position:fixed;inset:0;background:#fff;display:none;z-index:50;overflow:auto;padding:16px 9px}
+  .veil.open{display:block}
+  .sheet-card{background:#fff;max-width:826px;margin:0 auto;border:2px solid #000;padding:4px 15px 9px}
+  .sheet-head{display:flex;align-items:baseline;gap:11px;padding:8px 0 7px;border-bottom:1px solid #000}
+  .sheet-head h2{margin:0;font-size:19px;font-weight:400}
+  .sheet-head .la2{font-family:"Times New Roman",Times,serif;font-style:italic;font-size:14.5px}
+  .x{margin-left:auto;align-self:center;background:#fff;border:1px solid #000;width:31px;height:26px;font-size:14px;flex:0 0 auto}
+  .sheet-body{display:grid;grid-template-columns:286px 1fr}
+  .sheet-img{padding:13px 15px 9px 2px;border-right:1px dotted #000}
+  .sheet-img figcaption{font-size:12px;text-align:center;margin-top:6px}
+  .fields{padding:5px 1px 12px 17px}
+  .fields dl{display:grid;grid-template-columns:93px 1fr;margin:0}
+  .fields dt{padding:5px 0;font-family:SimHei,"黑体",sans-serif;font-size:13px;border-bottom:1px dotted #000}
+  .fields dd{margin:0;padding:5px 0;border-bottom:1px dotted #000;font-size:13px}
+  .fields dd .mono{font-family:"Times New Roman",Times,serif;font-size:13px}
+  s.struck{text-decoration-color:#000}
+  .barcode{height:31px;width:79%;margin-top:17px;background:repeating-linear-gradient(90deg,#000 0 2px,#fff 2px 5px,#000 5px 6px,#fff 6px 10px,#000 10px 13px,#fff 13px 15px)}
+  .barcode-n{width:79%;font-family:"Times New Roman",Times,serif;font-size:12px;letter-spacing:3px;text-align:center;margin-top:2px}
+  .sheet-foot{display:flex;gap:9px;padding:9px 0 3px;border-top:1px solid #000;flex-wrap:wrap}
+  .sheet-foot button{background:#fff;border:1px solid #000;padding:3px 15px;font-size:12.5px}
+  .sheet-foot button:hover{text-decoration:underline}
+  .sheet-foot .spacer{flex:1}
+
+  @media (max-width:900px){
+    .wrap{grid-template-columns:1fr}
+    .wrap>main{order:-1}
+    .side{display:grid;grid-template-columns:1fr 1fr;gap:13px;align-items:start}
+    .side .panel{margin-bottom:0}
+    .head-meta{display:none}
+    .foot-in{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    .head-in{padding-left:11px}
+    .head-txt h1{font-size:20px;letter-spacing:1px}
+    .mark{width:43px;height:43px}
+    .side{grid-template-columns:1fr}
+    .search .bd{grid-template-columns:1fr 1fr;gap:9px 14px}
+    .search .bd label.f:first-child{grid-column:1/-1}
+    .sheet-body{grid-template-columns:1fr}
+    .sheet-img{border-right:none;border-bottom:1px dotted #000;padding:12px 4px 9px}
+    .sheet-img svg{max-width:262px;margin:0 auto;display:block}
+    .fields{padding:5px 1px 12px}
+    .foot-in{grid-template-columns:1fr;padding-left:14px}
+    thead{display:none}
+    table,tbody{display:block;width:auto;margin:0}
+    tbody tr{display:block;position:relative;margin:8px 7px;padding:7px 10px 8px;border:1px solid #000}
+    tbody td{display:block;border:none;padding:1px 0}
+    tbody td:first-child{padding-left:0;padding-right:92px}
+    td.c-acc{position:absolute;top:9px;right:10px;width:auto}
+    td.c-meta{font-size:12.5px}
+    td.c-meta::before{content:attr(data-k)"：";font-family:SimHei,"黑体",sans-serif;font-size:12px}
+  }
+</style>
+</head>
+<body>
+
+<div class="topstrip"><div class="in">
+  <span>高原植物标本馆 · 数字化平台</span>
+  <span>数据同步：2019-03-14 03:14</span>
+  <span>中文 | English</span>
+</div></div>
+
+<header>
+  <div class="head-in">
+    <div class="mark" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 40 40"><path d="M20 34 C20 22 20 14 20 6" stroke="#000" stroke-width="1.6" fill="none"/><path d="M20 24 C13 24 9 19 8.5 12 C15 12.5 19.5 16 20 24Z" fill="#fff" stroke="#000" stroke-width="1.2"/><path d="M20 18 C27 18 31 13 31.5 6.5 C25 7 20.5 10.5 20 18Z" fill="#fff" stroke="#000" stroke-width="1.2"/><path d="M11 34 H29" stroke="#000" stroke-width="1.6"/></svg>
+    </div>
+    <div class="head-txt">
+      <h1 class="serif">高原植物标本数据库</h1>
+      <p class="en">Plateau Plant Specimen Database</p>
+      <p class="sub">收录青藏高原及横断山地区维管植物标本的采集、鉴定与馆藏信息。</p>
+    </div>
+    <div class="head-meta">
+      馆藏标本 <b>128,436</b> 份<br>
+      已数字化 <b>41,207</b> 份
+    </div>
+  </div>
+  <nav id="mainNav" aria-label="主导航">
+    <button type="button" data-go="searchPanel" class="on">标本检索</button>
+    <button type="button" data-go="taxPanel">分类名录</button>
+    <button type="button" data-go="newsPanel">馆内公告</button>
+    <button type="button" data-go="aboutFoot">关于本馆</button>
+  </nav>
+  <div class="notice"><b>滚动公告：</b><marquee scrollamount="3" scrolldelay="90">欢迎访问高原植物标本数据库。第三批数字化标本上线，本次新增 3,208 份。标本借阅业务暂停，恢复时间另行通知。馆藏台账与数据库记录逐项核对中，个别字段可能为空缺。</marquee></div>
+</header>
+
+<div class="wrap">
+  <!-- sidebar -->
+  <aside class="side">
+    <section class="panel" id="taxPanel">
+      <h2 class="serif">分类名录</h2>
+      <ul class="famlist" id="famList"></ul>
+    </section>
+
+    <section class="panel">
+      <h2 class="serif">馆藏概览</h2>
+      <div class="bd">
+        <div class="stat-grid">
+          <div><b>128,436</b><span>馆藏份数</span></div>
+          <div><b>2,914</b><span>收录物种</span></div>
+          <div><b>118</b><span>科</span></div>
+          <div><b>1962</b><span>最早采集年份</span></div>
+        </div>
+        <p class="small" style="margin:10px 0 0">本库为阶段性数字化成果，未录入标本请至标本馆现场查阅纸质台账。</p>
+      </div>
+    </section>
+
+    <section class="panel" id="newsPanel">
+      <h2 class="serif">馆内公告</h2>
+      <div class="bd">
+        <ul class="news">
+          <li><span class="d">2019-03-14</span>第三批数字化标本上线，本次新增 3,208 份。</li>
+          <li><span class="d">2019-01-07</span>标本借阅业务暂停，恢复时间另行通知。</li>
+          <li><span class="d">2018-11-20</span>馆藏台账与数据库记录逐项核对中，个别字段可能为空缺。</li>
+          <li><span class="d">2018-08-02</span>夏季野外采集期间，鉴定服务顺延至九月办理。</li>
+        </ul>
+      </div>
+    </section>
+  </aside>
+
+  <!-- main -->
+  <main>
+    <section class="panel search" id="searchPanel">
+      <h2 class="serif">标本检索</h2>
+      <div class="bd">
+        <label class="f">关键词（物种 / 拉丁名 / 采集人 / 馆藏号）
+          <input id="q" type="search" placeholder="如：绿绒蒿" autocomplete="off">
+        </label>
+        <label class="f">科
+          <select id="fFam"><option value="">全部</option></select>
+        </label>
+        <label class="f">采集季节
+          <select id="fSeason">
+            <option value="">全部</option><option>春</option><option>夏</option>
+            <option>秋</option><option>冬</option><option>无</option>
+          </select>
+        </label>
+        <label class="f">海拔
+          <select id="fAlt">
+            <option value="">全部</option>
+            <option value="0-3999">4,000 m 以下</option>
+            <option value="4000-4499">4,000 – 4,499 m</option>
+            <option value="4500-4999">4,500 – 4,999 m</option>
+            <option value="5000-9999">5,000 m 以上</option>
+          </select>
+        </label>
+        <label class="f">鉴定状态
+          <select id="fStatus">
+            <option value="">全部</option><option>已鉴定</option><option>待复核</option>
+          </select>
+        </label>
+        <label class="f">排序
+          <select id="fSort">
+            <option value="acc">按馆藏号</option>
+            <option value="altDesc">海拔由高至低</option>
+            <option value="altAsc">海拔由低至高</option>
+            <option value="dateDesc">采集日期由近至远</option>
+            <option value="dateAsc">采集日期由远至近</option>
+          </select>
+        </label>
+        <div class="ops">
+          <button type="button" class="btn" id="btnSearch">检 索</button>
+          <button type="button" class="btn ghost" id="btnReset">重置条件</button>
+          <span class="count" id="countTxt"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel tbl-panel">
+      <h2 class="serif">检索结果</h2>
+      <table aria-label="标本列表">
+        <thead><tr>
+          <th>物种</th><th>科</th><th>采集人</th><th>采集日期</th><th>产地</th><th>海拔</th><th>状态</th><th>馆藏号</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>未检索到符合条件的标本记录，请调整检索条件。</div>
+      <div class="pager">
+        <button type="button" id="pgPrev">上一页</button>
+        <button type="button" id="pgNext">下一页</button>
+        <span class="pg" id="pgTxt"></span>
+      </div>
+    </section>
+
+    <p class="small" style="margin:12px 2px 0">注：点击任意一行可查看标本详情及数字化影像。早期标本的坐标为事后依据采集记录补录，可能存在误差；字段空缺者以“—”表示。</p>
+  </main>
+</div>
+
+<footer id="aboutFoot">
+  <div class="foot-in">
+    <div>
+      <h3 class="serif">关于本馆</h3>
+      <p>高原植物标本馆始建于 1962 年，馆藏以青藏高原及横断山地区的高山植物为主，兼收历次综合考察的采集标本。</p>
+      <p>数字化工作自 2011 年起分批进行，影像与台账信息同步录入本库。</p>
+    </div>
+    <div>
+      <h3 class="serif">查阅须知</h3>
+      <p>开放时间：周一至周五 9:00 – 16:30</p>
+      <p>标本借阅须持单位介绍信提前预约。</p>
+      <p>模式标本仅供馆内查阅，不外借。</p>
+    </div>
+    <div>
+      <h3 class="serif">联系方式</h3>
+      <p>标本馆办公室（内部）</p>
+      <p>数据更正请附馆藏号与更正依据，</p>
+      <p>经鉴定人复核后统一修改。</p>
+    </div>
+  </div>
+  <div class="flinks">友情链接：<u>中国植物志</u><u>标本馆联盟</u><u>高原生物研究所</u><u>植物分类学报</u></div>
+  <div class="foot-bar"><div class="in">
+    <span>© 2011 – 2019 高原植物标本馆 版权所有</span>
+    <span>您是第 <span class="counter">00128436</span> 位访客</span>
+    <span>本页最后更新于 2019-03-14</span>
+    <span>建议使用 IE9 以上浏览器，屏幕分辨率 1024×768 以上</span>
+  </div></div>
+</footer>
+
+<!-- detail -->
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h2 id="dTitle" class="serif"></h2>
+      <span class="la2" id="dLatin"></span>
+      <button type="button" class="x" id="dClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-body">
+      <figure class="sheet-img" style="margin:0">
+        <div id="dImg"></div>
+        <figcaption id="dCap"></figcaption>
+      </figure>
+      <div class="fields">
+        <dl id="dFields"></dl>
+        <div class="barcode" aria-hidden="true"></div>
+        <div class="barcode-n" id="dBarcode"></div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" id="dPrev">← 上一份</button>
+      <button type="button" id="dNext">下一份 →</button>
+      <span class="spacer"></span>
+      <button type="button" id="dClose2">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var DATA=[
+{acc:"QTP-011284",cn:"水母雪兔子",la:"Saussurea medusa",fam:"菊科",col:"扎西多吉",cno:"Z-1042",date:"2008-07-19",season:"夏",loc:"西藏那曲 · 唐古拉山口",coord:"32°52′41″N 91°55′08″E",alt:5230,hab:"高山流石滩",phen:"花期 7–8 月",status:"已鉴定",note:"全株密被绵毛，头状花序半埋于叶丛。"},
+{acc:"QTP-011907",cn:"塔黄",la:"Rheum nobile",fam:"蓼科",col:"刘建军",cno:"L-2210",date:"2011-06-28",season:"夏",loc:"西藏林芝 · 色季拉山",coord:"29°36′12″N 94°39′55″E",alt:4510,hab:"高山草甸",phen:"花期 6–7 月",status:"已鉴定",note:"苞叶淡黄色，半透明，覆瓦状排列。"},
+{acc:"QTP-012433",cn:"垫状点地梅",la:"Androsace tapete",fam:"报春花科",col:"王秀英",cno:"W-0873",date:"2005-05-30",season:"春",loc:"青海玉树 · 巴颜喀拉山",coord:"34°48′03″N 97°31′26″E",alt:4780,hab:"高山草原",phen:"花期 5–6 月",status:"已鉴定",note:"垫状体直径约 18 cm，保存完整。"},
+{acc:"QTP-013102",cn:"全缘叶绿绒蒿",la:"Meconopsis integrifolia",fam:"罂粟科",col:"陈国强",cno:"C-3318",date:"2013-07-04",season:"夏",loc:"四川甘孜 · 折多山",coord:"30°04′47″N 101°47′39″E",alt:4290,hab:"灌丛草甸",phen:"花期 6–8 月",status:"已鉴定",note:"花瓣 6 枚，黄色。"},
+{acc:"QTP-013588",cn:"大花红景天",la:"Rhodiola crenulata",fam:"景天科",col:"次仁旺堆",cno:"C-1190",date:"2009-08-11",season:"夏",loc:"西藏日喀则 · 定日",coord:"28°21′35″N 87°07′52″E",alt:4960,hab:"岩缝",phen:"花期 7–8 月",status:"已鉴定",note:"根茎粗短，断面橙红色。"},
+{acc:"QTP-014021",cn:"天山雪莲",la:"Saussurea involucrata",fam:"菊科",col:"张海峰",cno:"Z-0765",date:"2002-07-26",season:"夏",loc:"新疆阿克苏 · 天山南坡",coord:"42°03′18″N 80°15′44″E",alt:3840,hab:"高山草甸",phen:"花期 7–8 月",status:"已鉴定",note:"苞叶膜质，淡黄绿色。"},
+{acc:"QTP-014466",cn:"高山嵩草",la:"Kobresia pygmaea",fam:"莎草科",col:"杨小兰",cno:"Y-1544",date:"2015-06-15",season:"夏",loc:"青海海西 · 可可西里东缘",coord:"35°41′09″N 93°58′31″E",alt:4620,hab:"高寒草甸",phen:"花果期 6–8 月",status:"已鉴定",note:"草甸建群种，伴生种另见同号副份。"},
+{acc:"QTP-014902",cn:"密花香薷",la:"Elsholtzia densa",fam:"唇形科",col:"赵文博",cno:"Z-2901",date:"2010-09-03",season:"秋",loc:"云南迪庆 · 建塘镇",coord:"27°49′56″N 99°42′17″E",alt:3380,hab:"林缘",phen:"花期 8–9 月",status:"已鉴定",note:"揉碎后有浓烈香气，记录于采集签。"},
+{acc:"QTP-015317",cn:"唐古特乌头",la:"Aconitum tanguticum",fam:"毛茛科",col:"马占山",cno:"M-0632",date:"2007-08-22",season:"夏",loc:"甘肃甘南 · 碌曲",coord:"34°35′28″N 102°28′40″E",alt:3560,hab:"河滩草甸",phen:"花期 7–9 月",status:"已鉴定",note:"全株有毒，操作时戴手套。"},
+{acc:"QTP-015764",cn:"垂头菊",la:"Cremanthodium reniforme",fam:"菊科",col:"李春梅",cno:"L-1877",date:"2012-07-30",season:"夏",loc:"四川阿坝 · 红原",coord:"32°47′15″N 102°33′06″E",alt:3490,hab:"沼泽草甸",phen:"花期 7–8 月",status:"待复核",note:"叶形与模式描述略有出入，待与副份比对。"},
+{acc:"QTP-016208",cn:"绵参",la:"Eriophyton wallichii",fam:"唇形科",col:"格桑次仁",cno:"G-0928",date:"2006-07-08",season:"夏",loc:"西藏阿里 · 普兰",coord:"30°17′44″N 81°10′23″E",alt:4890,hab:"砂砾坡",phen:"花期 6–8 月",status:"已鉴定",note:"全株密被灰白色绵毛。"},
+{acc:"QTP-016655",cn:"藏波罗花",la:"Incarvillea younghusbandii",fam:"紫葳科",col:"周志远",cno:"Z-2415",date:"2014-06-21",season:"夏",loc:"西藏山南 · 浪卡子",coord:"28°58′02″N 90°24′37″E",alt:4450,hab:"干旱河谷",phen:"花期 5–7 月",status:"已鉴定",note:"花冠筒内具紫色条纹。"},
+{acc:"QTP-023017",cn:"绿绒蒿属未定种",la:"Meconopsis sp.",fam:"罂粟科",col:"M.F.",cno:"023",date:"—",season:"无",loc:"横断山北段（地名未录入）",coord:"29°83′14″N 97°60′02″E",alt:4618,hab:"岩屑坡",phen:"不随四季变化",status:"待复核",note:"",odd:true},
+{acc:"QTP-017041",cn:"垫状雪灵芝",la:"Arenaria polytrichoides",fam:"石竹科",col:"孙丽华",cno:"S-1106",date:"2004-06-09",season:"夏",loc:"西藏那曲 · 安多",coord:"32°15′51″N 91°41′19″E",alt:4710,hab:"高山草原",phen:"花期 6–7 月",status:"已鉴定",note:"垫状体坚硬，枝端具宿存枯叶。"},
+{acc:"QTP-017489",cn:"高原毛茛",la:"Ranunculus tanguticus",fam:"毛茛科",col:"吴天明",cno:"W-2033",date:"2016-05-24",season:"春",loc:"青海海南 · 共和",coord:"36°16′33″N 100°37′48″E",alt:3210,hab:"湖滨草甸",phen:"花期 5–7 月",status:"已鉴定",note:"聚合果近球形。"},
+{acc:"QTP-017932",cn:"川西獐牙菜",la:"Swertia mussotii",fam:"龙胆科",col:"何静",cno:"H-1459",date:"2011-09-16",season:"秋",loc:"四川甘孜 · 理塘",coord:"30°00′27″N 100°16′54″E",alt:4010,hab:"山坡草地",phen:"花期 8–10 月",status:"已鉴定",note:"花冠具紫色脉纹，腺窝明显。"},
+{acc:"QTP-018376",cn:"紫花针茅",la:"Stipa purpurea",fam:"禾本科",col:"郑国栋",cno:"Z-3120",date:"2008-08-05",season:"夏",loc:"西藏阿里 · 改则",coord:"32°18′09″N 84°03′41″E",alt:4420,hab:"高寒草原",phen:"花果期 7–9 月",status:"已鉴定",note:"芒羽状，长约 4 cm。"},
+{acc:"QTP-018819",cn:"匙叶翼首花",la:"Pterocephalus hookeri",fam:"忍冬科",col:"罗玉珍",cno:"L-0984",date:"2013-07-17",season:"夏",loc:"云南迪庆 · 德钦",coord:"28°29′38″N 98°54′12″E",alt:3650,hab:"林下",phen:"花期 6–8 月",status:"已鉴定",note:"头状花序顶生，总苞片叶状。"},
+{acc:"QTP-019263",cn:"头花杜鹃",la:"Rhododendron capitatum",fam:"杜鹃花科",col:"徐长青",cno:"X-1761",date:"2010-06-12",season:"夏",loc:"青海玉树 · 囊谦",coord:"32°12′20″N 96°28′05″E",alt:4180,hab:"灌丛",phen:"花期 5–7 月",status:"已鉴定",note:"花序头状，顶生。"},
+{acc:"QTP-019708",cn:"冰川棘豆",la:"Oxytropis glacialis",fam:"豆科",col:"韩雪峰",cno:"H-2214",date:"2003-07-21",season:"夏",loc:"西藏日喀则 · 聂拉木",coord:"28°09′47″N 85°58′29″E",alt:5120,hab:"冰碛物",phen:"花期 6–8 月",status:"已鉴定",note:"采于冰川退缩迹地边缘。"},
+{acc:"QTP-020154",cn:"长鞭红景天",la:"Rhodiola fastigiata",fam:"景天科",col:"高翔",cno:"G-1307",date:"2015-08-28",season:"夏",loc:"四川阿坝 · 松潘",coord:"32°38′54″N 103°35′16″E",alt:3740,hab:"石缝",phen:"花期 7–9 月",status:"待复核",note:"花茎数目较描述为多，待复核。"},
+{acc:"QTP-020597",cn:"黑边假龙胆",la:"Gentianella azurea",fam:"龙胆科",col:"冯玉兰",cno:"F-0851",date:"2009-09-09",season:"秋",loc:"甘肃武威 · 天祝",coord:"37°09′31″N 102°51′43″E",alt:3320,hab:"山地草甸",phen:"花期 8–10 月",status:"已鉴定",note:"花冠裂片边缘具黑色条纹。"},
+{acc:"QTP-021042",cn:"西藏杓兰",la:"Cypripedium tibeticum",fam:"兰科",col:"邓小军",cno:"D-1940",date:"2012-06-30",season:"夏",loc:"西藏林芝 · 波密",coord:"29°51′26″N 95°46′08″E",alt:3420,hab:"针叶林下",phen:"花期 5–7 月",status:"已鉴定",note:"唇瓣囊状，深紫红色。"},
+{acc:"QTP-021487",cn:"尼泊尔酸模",la:"Rumex nepalensis",fam:"蓼科",col:"曹建平",cno:"C-2678",date:"2001-10-14",season:"秋",loc:"西藏昌都 · 左贡",coord:"29°40′13″N 97°51′36″E",alt:3780,hab:"路边",phen:"花果期 6–10 月",status:"已鉴定",note:"内花被片具齿，齿端钩状。"}
+];
+
+var PAGE=12, page=0, view=DATA.slice(), curIdx=-1;
+var $=function(id){return document.getElementById(id)};
+
+function fams(){
+  var m={},order=[];
+  DATA.forEach(function(r){ if(!m[r.fam]){m[r.fam]=0;order.push(r.fam)} m[r.fam]++ });
+  return order.map(function(f){return [f,m[f]]});
+}
+function buildFam(){
+  var sel=$("fFam"), ul=$("famList");
+  var all=document.createElement("li");
+  all.innerHTML='<button type="button" data-fam="" class="on"><span>全部科</span><span class="n">'+DATA.length+' 份</span></button>';
+  ul.appendChild(all);
+  fams().forEach(function(p){
+    var o=document.createElement("option");o.value=p[0];o.textContent=p[0];sel.appendChild(o);
+    var li=document.createElement("li");
+    li.innerHTML='<button type="button" data-fam="'+p[0]+'"><span>'+p[0]+'</span><span class="n">'+p[1]+' 份</span></button>';
+    ul.appendChild(li);
+  });
+  ul.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-fam]"); if(!b)return;
+    $("fFam").value=b.getAttribute("data-fam");
+    apply(true);
+    document.getElementById("searchPanel").scrollIntoView({behavior:"auto",block:"start"});
+  });
+}
+function syncFam(){
+  var v=$("fFam").value;
+  document.querySelectorAll("#famList button").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-fam")===v);
+  });
+}
+function apply(resetPage){
+  var q=$("q").value.trim().toLowerCase(), fam=$("fFam").value,
+      season=$("fSeason").value, alt=$("fAlt").value, status=$("fStatus").value,
+      sort=$("fSort").value;
+  view=DATA.filter(function(r){
+    if(fam&&r.fam!==fam)return false;
+    if(season&&r.season!==season)return false;
+    if(status&&r.status!==status)return false;
+    if(alt){var p=alt.split("-");if(r.alt<+p[0]||r.alt>+p[1])return false}
+    if(q){
+      var hay=(r.cn+" "+r.la+" "+r.fam+" "+r.col+" "+r.acc+" "+r.loc+" "+r.cno).toLowerCase();
+      if(hay.indexOf(q)<0)return false;
+    }
+    return true;
+  });
+  var by={
+    acc:function(a,b){return a.acc<b.acc?-1:1},
+    altDesc:function(a,b){return b.alt-a.alt},
+    altAsc:function(a,b){return a.alt-b.alt},
+    dateDesc:function(a,b){return (b.date==="—"?"":b.date)<(a.date==="—"?"":a.date)?-1:1},
+    dateAsc:function(a,b){return (a.date==="—"?"9999":a.date)<(b.date==="—"?"9999":b.date)?-1:1}
+  };
+  view.sort(by[sort]);
+  if(resetPage)page=0;
+  var max=Math.max(0,Math.ceil(view.length/PAGE)-1);
+  if(page>max)page=max;
+  render(); syncFam();
+}
+function render(){
+  var tb=$("tbody"); tb.innerHTML="";
+  var rows=view.slice(page*PAGE,page*PAGE+PAGE);
+  rows.forEach(function(r){
+    var tr=document.createElement("tr");
+    tr.tabIndex=0;
+    tr.innerHTML=
+      '<td><span class="sp">'+r.cn+'</span><span class="la">'+r.la+'</span></td>'+
+      '<td class="c-meta" data-k="科">'+r.fam+'</td>'+
+      '<td class="c-meta" data-k="采集人">'+r.col+'</td>'+
+      '<td class="c-meta" data-k="采集日期">'+r.date+'</td>'+
+      '<td class="c-meta" data-k="产地">'+r.loc+'</td>'+
+      '<td class="c-meta" data-k="海拔">'+r.alt.toLocaleString()+' m</td>'+
+      '<td class="c-meta" data-k="状态"><span class="tag '+(r.status==="已鉴定"?"ok":"wait")+'">'+r.status+'</span></td>'+
+      '<td class="c-acc acc">'+r.acc+'</td>';
+    tr.addEventListener("click",function(){openDetail(DATA.indexOf(r))});
+    tr.addEventListener("keydown",function(e){if(e.key==="Enter")openDetail(DATA.indexOf(r))});
+    tb.appendChild(tr);
+  });
+  $("empty").hidden=view.length>0;
+  $("countTxt").innerHTML="共检索到 <b>"+view.length+"</b> 份标本";
+  var pages=Math.max(1,Math.ceil(view.length/PAGE));
+  $("pgTxt").textContent="第 "+(page+1)+" / "+pages+" 页";
+  $("pgPrev").disabled=page<=0;
+  $("pgNext").disabled=page>=pages-1;
+}
+
+/* herbarium sheet illustration */
+function sheetSVG(r){
+  var petals="",i,a;
+  for(i=0;i<6;i++){a=i*60;
+    petals+='<ellipse cx="150" cy="62" rx="13" ry="26" fill="#fff" stroke="#000" stroke-width="1.2" transform="rotate('+a+' 150 92)"/>';
+  }
+  var extra="";
+  if(r.odd){
+    extra='<g><path d="M150 210 C120 190 104 168 100 140" stroke="#000" stroke-width="1.4" fill="none"/>'+
+      '<ellipse cx="99" cy="132" rx="8" ry="15" fill="#fff" stroke="#000" stroke-width="1.2" transform="rotate(-18 99 132)"/>'+
+      '<path d="M150 240 C182 222 196 200 200 172" stroke="#000" stroke-width="1.4" fill="none"/>'+
+      '<ellipse cx="201" cy="158" rx="7" ry="17" fill="#fff" stroke="#000" stroke-width="1.2" transform="rotate(14 201 158)"/>'+
+      '<path d="M194 146 q7 -8 14 0 M193 158 q8 -8 16 0 M194 170 q7 -8 14 0" stroke="#000" fill="none" stroke-width="1"/></g>';
+  }
+  var stamp=r.odd
+    ? '<g transform="rotate(-9 238 322)"><rect x="196" y="306" width="84" height="32" fill="#fff" stroke="#000" stroke-width="1"/><text x="238" y="328" text-anchor="middle" font-size="16" fill="#000" letter-spacing="4">待复核</text></g>'
+    : '<g transform="rotate(-6 238 322)"><rect x="192" y="306" width="92" height="32" fill="#fff" stroke="#000" stroke-width="1"/><text x="238" y="327" text-anchor="middle" font-size="14" fill="#000" letter-spacing="2">已数字化</text></g>';
+  return '<svg viewBox="0 0 300 380" width="100%" role="img" aria-label="标本影像 '+r.acc+'">'+
+    '<rect x="4" y="4" width="292" height="372" fill="#fff" stroke="#000" stroke-width="1"/>'+
+    '<path d="M150 330 C146 260 154 180 150 96" stroke="#000" stroke-width="1.6" fill="none"/>'+
+    '<path d="M150 268 C118 262 98 244 90 218 C120 220 142 238 150 268Z" fill="#fff" stroke="#000" stroke-width="1.2"/>'+
+    '<path d="M150 228 C182 222 202 204 210 178 C180 180 158 198 150 228Z" fill="#fff" stroke="#000" stroke-width="1.2"/>'+
+    '<path d="M150 300 C126 296 110 284 104 266 C128 268 144 280 150 300Z" fill="#fff" stroke="#000" stroke-width="1.2"/>'+
+    extra+petals+
+    '<circle cx="150" cy="92" r="11" fill="#fff" stroke="#000" stroke-width="1.2"/><circle cx="150" cy="92" r="3" fill="#000"/>'+
+    '<g font-size="10.5" fill="#000">'+
+    '<rect x="22" y="300" width="128" height="58" fill="#fff" stroke="#000" stroke-width="1"/>'+
+    '<text x="30" y="318">'+r.cn+'</text>'+
+    '<text x="30" y="334" font-style="italic">'+r.la+'</text>'+
+    '<text x="30" y="350">'+r.acc+'</text></g>'+stamp+'</svg>';
+}
+function openDetail(i){
+  curIdx=i;
+  var r=DATA[i];
+  $("dTitle").textContent=r.cn;
+  $("dLatin").textContent=r.la;
+  $("dImg").innerHTML=sheetSVG(r);
+  $("dCap").textContent="数字化影像 · "+r.acc+"（第三批，2019-03）";
+  var note=r.odd
+    ? '<s class="struck">冬、夏两季复查，花期与株高均无变化。</s> 待复核。'
+    : r.note;
+  var rows=[
+    ["馆藏号",'<span class="mono">'+r.acc+'</span>'],
+    ["科 / 属",r.fam+" / "+r.la.split(" ")[0]],
+    ["采集人",r.col],
+    ["采集号",'<span class="mono">'+r.cno+'</span>'],
+    ["采集日期",r.date],
+    ["采集季节",r.season],
+    ["产地",r.loc],
+    ["坐标",'<span class="mono">'+r.coord+'</span>'],
+    ["海拔",r.alt.toLocaleString()+" m"],
+    ["生境",r.hab],
+    ["物候周期",r.phen],
+    ["鉴定状态",'<span class="tag '+(r.status==="已鉴定"?"ok":"wait")+'">'+r.status+'</span>'],
+    ["备注",note]
+  ];
+  $("dFields").innerHTML=rows.map(function(p){
+    return "<dt>"+p[0]+"</dt><dd>"+p[1]+"</dd>";
+  }).join("");
+  $("dBarcode").textContent=r.acc.replace(/-/g," ");
+  $("veil").classList.add("open");
+  document.body.style.overflow="hidden";
+  $("dClose").focus();
+}
+function closeDetail(){
+  $("veil").classList.remove("open");
+  document.body.style.overflow="";
+}
+
+buildFam(); apply(true);
+$("btnSearch").addEventListener("click",function(){apply(true)});
+$("q").addEventListener("input",function(){apply(true)});
+["fFam","fSeason","fAlt","fStatus","fSort"].forEach(function(id){
+  $(id).addEventListener("change",function(){apply(true)});
+});
+$("btnReset").addEventListener("click",function(){
+  $("q").value="";$("fFam").value="";$("fSeason").value="";
+  $("fAlt").value="";$("fStatus").value="";$("fSort").value="acc";
+  apply(true);
+});
+$("pgPrev").addEventListener("click",function(){if(page>0){page--;render()}});
+$("pgNext").addEventListener("click",function(){page++;render()});
+$("dClose").addEventListener("click",closeDetail);
+$("dClose2").addEventListener("click",closeDetail);
+$("veil").addEventListener("click",function(e){if(e.target===this)closeDetail()});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape")closeDetail();
+});
+$("dPrev").addEventListener("click",function(){openDetail((curIdx-1+DATA.length)%DATA.length)});
+$("dNext").addEventListener("click",function(){openDetail((curIdx+1)%DATA.length)});
+document.querySelectorAll("#mainNav button").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll("#mainNav button").forEach(function(x){x.classList.remove("on")});
+    b.classList.add("on");
+    var t=document.getElementById(b.getAttribute("data-go"));
+    if(t)t.scrollIntoView({behavior:"auto",block:"start"});
+  });
+});
+</script>
+</body>
+</html>

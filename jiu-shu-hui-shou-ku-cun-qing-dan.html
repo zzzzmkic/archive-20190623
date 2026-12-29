@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>旧书回收库存清单</title>
+    <style>
+/* 纯黑 #000 / 纯白 #fff。老站排版：故意不整齐 */
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:13px/1.55 SimSun,"Songti SC",serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:#000}
+button,input,select{font-family:inherit}
+.topbar{font-size:12px;border-bottom:1px solid #000}
+.topbar .inner{max-width:920px;margin-left:3%;padding:5px 8px 3px;display:flex;flex-wrap:wrap;gap:2px 34px;justify-content:space-between}
+.masthead{border-bottom:3px double #000}
+.masthead .inner{max-width:920px;margin-left:3%;padding:22px 8px 7px}
+.shop-name{font-size:31px;font-weight:700;letter-spacing:6px;line-height:1.15}
+.shop-sub{font-size:12px;margin:5px 0 0 47px}
+nav.mainnav{margin:13px 0 2px 11px;font-size:14px}
+nav.mainnav a{margin-right:21px;text-decoration:underline}
+nav.mainnav a.current{font-weight:700;text-decoration:none}
+nav.mainnav a:last-child{text-decoration:none}
+.wrap{max-width:920px;margin-left:3%;padding:9px 8px 30px}
+.old-note{font-size:12px;margin:14px 0 3px 63px}
+.notice{font-size:13.5px;margin:26px 90px 4px 2px;line-height:1.8}
+.panel{margin-bottom:9px}
+.panel>h2{margin:0;font-size:18px;border-bottom:1px solid #000;padding:5px 0 3px}
+#stock{width:100%}
+#stock>h2{font-size:17px}
+#recycle{width:96%}
+#recycle>h2{font-size:15px;margin-left:14px}
+#contact{width:87%;margin-left:38px}
+#contact>h2{font-size:19px}
+.panel .body{padding:9px 0 4px}
+.query{display:flex;flex-wrap:wrap;gap:7px 23px;align-items:flex-end;margin-left:17px}
+.field{display:flex;flex-direction:column;gap:2px}
+.field label{font-size:12px}
+.field input,.field select{min-height:30px;padding:3px 5px;font-size:13px;border:1px solid #000;background:#fff;color:#000;border-radius:0}
+.field input{width:196px;max-width:100%}
+#cat{min-width:118px}#status{min-width:92px}
+.btn{min-height:30px;padding:3px 15px;font-size:13px;cursor:pointer;background:#fff;color:#000;border:1px solid #000;border-radius:0}
+.btn.ghost{border-style:dotted;padding:3px 8px}
+.stats{margin:17px 0 3px 5px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:1px 31px}
+.stats b{font-family:Arial,sans-serif}
+table.stock{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+table.stock th,table.stock td{border-bottom:1px dotted #000;padding:5px 6px;text-align:left;vertical-align:top}
+table.stock thead th{border-bottom:1px solid #000;font-size:13px;white-space:nowrap}
+td.no,td.year,td.date{white-space:nowrap;font-family:Arial,sans-serif;font-size:12px}
+td.price{font-weight:700;white-space:nowrap}
+td.price.none{font-weight:400}
+.title-btn{background:#fff;border:none;padding:0;margin:0;cursor:pointer;font:inherit;color:#000;text-align:left;text-decoration:underline}
+.title-btn:hover{text-decoration:none}
+.st-ok{font-weight:700}.st-hold{text-decoration:underline dotted}
+td.remark{min-width:118px}
+.empty-row td{text-align:center;padding:29px 8px}
+.pager{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:9px 0 2px 23px;font-size:12.5px}
+.pager button{min-width:31px;min-height:31px;padding:2px 7px;cursor:pointer;background:#fff;color:#000;border:1px solid #000;border-radius:0;font-size:12.5px}
+.pager button[aria-current="page"]{font-weight:700;text-decoration:underline}
+.pager button:disabled{border-style:dotted;cursor:default}
+.pager .spacer{flex:1}
+.pager select{min-height:31px;padding:2px 4px;font-size:12.5px;border:1px solid #000;background:#fff;color:#000;border-radius:0}
+.cols{display:block;margin-top:34px}
+table.mini{width:92%;border-collapse:collapse;font-size:13px;margin-left:9px}
+table.mini th,table.mini td{border:1px solid #000;padding:4px 8px;text-align:left}
+.body p{margin:0 0 8px}
+.body ul{margin:0 0 9px;padding-left:34px}
+.body li{margin-bottom:2px}
+dl.contact{margin:0 0 0 21px;display:grid;grid-template-columns:76px 1fr;row-gap:5px}
+dl.contact dd{margin:0}
+footer{max-width:920px;margin-left:3%;padding:11px 8px 42px;border-top:1px solid #000;font-size:12px;line-height:1.9}
+.modal-back{position:fixed;inset:0;background:#fff;display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-back.open{display:flex}
+.modal{background:#fff;color:#000;border:1px solid #000;max-width:460px;width:100%;max-height:88vh;overflow:auto}
+.modal h3{margin:0;padding:9px 13px;font-size:16px;border-bottom:1px solid #000}
+.modal .body{padding:11px 13px}
+.modal dl{margin:0;display:grid;grid-template-columns:72px 1fr;row-gap:6px;font-size:13.5px}
+.modal dd{margin:0;word-break:break-word}
+.modal .foot{padding:0 13px 13px;text-align:right}
+@media(max-width:920px){
+.topbar .inner,.masthead .inner,.wrap,footer{margin-left:0;max-width:100%}
+.shop-name{font-size:25px;letter-spacing:3px}
+.shop-sub{margin-left:9px}
+.notice{margin:20px 4px 4px 2px}
+.old-note{margin-left:6px}
+#recycle,#contact{width:100%;margin-left:0}
+.query{margin-left:0}
+table.stock thead{display:none}
+table.stock,table.stock tbody,table.stock tr,table.stock td{display:block;width:100%}
+table.stock tbody tr{border-bottom:1px solid #000;padding:8px 0 10px}
+table.stock td{border-bottom:none;padding:2px 0;display:flex;gap:10px}
+table.stock td::before{content:attr(data-label);flex:0 0 54px;font-size:12px;padding-top:1px}
+table.stock td.remark{min-width:0}
+.title-btn{min-height:32px;display:inline-flex;align-items:center}
+.empty-row td::before{content:none}
+.field{flex:1 1 132px}.field input,.field select{width:100%}
+table.mini{width:100%;margin-left:0}
+dl.contact{margin-left:0}
+.pager{padding-left:0}
+}
+@media print{.topbar,nav.mainnav,.query,.pager,.modal-back{display:none!important}}
+</style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="inner">
+        <span>欢迎光临城南旧书回收 · 称重回收 / 按本收购 / 库存零售</span>
+        <span>营业时间 9:00–18:30（周一休息）&nbsp;&nbsp;电话 138****4729</span>
+      </div>
+    </div>
+
+    <header class="masthead">
+      <div class="inner">
+        <div>
+          <div class="shop-name">城南旧书回收</div>
+          <div class="shop-sub">旧书、旧教材、杂志报纸回首 · 店内库存公开查询（本站最佳分辨率 1024×768）</div>
+        </div>
+        <nav class="mainnav" aria-label="站内导航">
+          <a href="#stock" class="current">库存查询</a>
+          <a href="#recycle">回收说明</a>
+          <a href="#contact">联系我们</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <p class="old-note">【公告】2019年春节期间本店休息，初八开门。&nbsp;&nbsp;您是第 000128 位访客</p>
+      <div class="notice">
+        库存每日闭店后更新一次，白天售出的书可能尚未下架，到店前建议先电话确认。需要预留的书请报编号，预留保溜三天。
+      </div>
+
+      <section class="panel" id="stock" aria-label="库存查询">
+        <h2>库存查询</h2>
+        <div class="body">
+          <form class="query" id="queryForm">
+            <div class="field">
+              <label for="kw">书名 / 作者 / 编号</label>
+              <input id="kw" type="search" placeholder="输入关键词" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="cat">分类</label>
+              <select id="cat"><option value="">全部分类</option></select>
+            </div>
+            <div class="field">
+              <label for="status">状态</label>
+              <select id="status">
+                <option value="">全部状态</option>
+                <option value="在售">在售</option>
+                <option value="预留">预留</option>
+                <option value="已售">已售</option>
+                <option value="不可售">不可售</option>
+              </select>
+            </div>
+            <button class="btn" type="submit">查 询</button>
+            <button class="btn ghost" type="button" id="resetBtn">重置</button>
+          </form>
+          <div class="stats" id="stats" aria-live="polite"></div>
+        </div>
+
+        <table class="stock" aria-label="库存清单">
+          <thead>
+            <tr>
+              <th>编号</th><th>书名</th><th>作者</th><th>出版社</th><th>出版年</th>
+              <th>分类</th><th>品相</th><th>售价</th><th>状态</th><th>入库日期</th><th>备注</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+
+        <div class="pager" id="pager"></div>
+      </section>
+
+      <div class="cols">
+        <section class="panel" id="recycle" aria-label="回收说明">
+          <h2>回收说明</h2>
+          <div class="body">
+            <p>店内称重回收，也可按本议价。市区内满 30 斤可上门，提前一天电话预约；学校、单位批量处理另议。</p>
+            <table class="mini" aria-label="回收价格">
+              <thead><tr><th>类别</th><th>回收价</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td>文学、社科类图书</td><td>1.5 元/斤</td><td>成套、品相好的按本议价</td></tr>
+                <tr><td>儿童读物、绘本</td><td>1.2 元/斤</td><td>缺页、涂画严重的不收</td></tr>
+                <tr><td>教材、教辅</td><td>0.8 元/斤</td><td>近三年版本可按本议价</td></tr>
+                <tr><td>杂志、报纸</td><td>0.5 元/斤</td><td>需捆扎整齐</td></tr>
+                <tr><td>词典、工具书</td><td>按本议价</td><td>视版本与品相而定</td></tr>
+              </tbody>
+            </table>
+            <p style="margin-top:12px">以下情况不予回收：</p>
+            <ul>
+              <li>盗版书、内部资料、未公开出版物；</li>
+              <li>严重水损、霉变、虫蛀，有异味的；</li>
+              <li>缺页超过十页，或书脊完全脱落的（词典类除外，可送店评估）。</li>
+            </ul>
+            <p>回收的书经整理后上架零售，售价一般为原价的二至五折。卖书时请自带身份证件登记，批量出售需留联系方式。</p>
+          </div>
+        </section>
+
+        <section class="panel" id="contact" aria-label="联系我们">
+          <h2>联系我们</h2>
+          <div class="body">
+            <dl class="contact">
+              <dt>店址</dt><dd>城南路 128 号附 3 号（菜市场东门斜对面）</dd>
+              <dt>电话</dt><dd>138****4729（微信同号）</dd>
+              <dt>营业时间</dt><dd>9:00–18:30，周一休息</dd>
+              <dt>公交</dt><dd>12 路、47 路、89 路至城南路口站，下车步行约 200 米</dd>
+              <dt>停车</dt><dd>店门口可临时停放电动车，汽车请停菜市场停车场</dd>
+            </dl>
+            <p style="margin-top:14px">找书、预留、批量回收，请在营业时间内来电。库存页面由店员手工维护，偶有错漏，以店内实物为准。</p>
+            <p>本站不设在线下单，不接受快递寄书回收。</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      城南旧书回收 © 2019<br />库存信息仅供参考，以店内实物为准<br />建议使用 IE 浏览器浏览本站 · 页面最后维护：2019-03-02<br />友情链接：<a href="#recycle">回收说明</a>　<a href="#contact">联系我们</a>
+    </footer>
+
+    <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal">
+        <h3 id="modalTitle">书目详情</h3>
+        <div class="body"><dl id="modalDl"></dl></div>
+        <div class="foot"><button class="btn" type="button" id="modalClose">关 闭</button></div>
+      </div>
+    </div>
+
+    <script>
+      // 编号, 书名, 作者, 出版社, 出版年, 分类, 品相, 售价(元, null为无), 状态, 入库日期, 备注
+      var STOCK = [
+        ["2612-018","活着","余华","作家出版社",2012,"文学小说","八成新",12,"在售","2026-12-18",""],
+        ["2612-017","平凡的世界（全三册）","路遥","北京十月文艺出版社",2017,"文学小说","九成新",45,"在售","2026-12-17","套装不拆卖"],
+        ["2612-015","三体","刘慈欣","重庆出版社",2008,"文学小说","八成新",15,"在售","2026-12-16",""],
+        ["2612-014","解忧杂货店","东野圭吾","南海出版公司",2014,"文学小说","九成新",16,"在售","2026-12-15",""],
+        ["2612-012","小王子","圣埃克苏佩里","人民文学出版社",2013,"少年读物","八成新",8,"在售","2026-12-14",""],
+        ["2612-011","窗边的小豆豆","黑柳彻子","南海出版公司",2011,"少年读物","八成新",10,"在售","2026-12-13",""],
+        ["2612-009","明朝那些事儿（第一部）","当年明月","中国友谊出版公司",2006,"历史传记","七成新",9,"在售","2026-12-12","书角有折痕"],
+        ["2612-008","人类简史","尤瓦尔·赫拉利","中信出版社",2017,"历史传记","九成新",24,"在售","2026-12-11",""],
+        ["2612-006","哈利·波特与魔法石","J.K.罗琳","人民文学出版社",2000,"少年读物","八成新",18,"在售","2026-12-10",""],
+        ["2612-005","围城","钱锺书","人民文学出版社",1991,"文学小说","纸张泛黄",10,"在售","2026-12-09",""],
+        ["2611-042","红楼梦（上下册）","曹雪芹","人民文学出版社",2008,"古典文学","九成新",38,"在售","2026-11-28","套装不拆卖"],
+        ["2611-040","呐喊","鲁迅","人民文学出版社",2012,"文学小说","八成新",8,"在售","2026-11-27",""],
+        ["2611-038","夏洛的网","E.B.怀特","上海译文出版社",2009,"少年读物","八成新",9,"在售","2026-11-26",""],
+        ["2611-037","淘气包马小跳","杨红樱","接力出版社",2006,"少年读物","书角磨损",6,"已售","2026-11-25",""],
+        ["2611-035","时间简史","史蒂芬·霍金","湖南科学技术出版社",2010,"科普读物","八成新",16,"在售","2026-11-24",""],
+        ["2611-033","舌尖上的中国","陈晓卿","光明日报出版社",2012,"生活休闲","九成新",20,"在售","2026-11-23",""],
+        ["2611-031","英语四级词汇","俞敏洪","群言出版社",2019,"外语学习","有划线",8,"在售","2026-11-22","划线较多"],
+        ["2611-029","新概念英语（第二册）","亚历山大","外语教学与研究出版社",1997,"外语学习","七成新",12,"在售","2026-11-21",""],
+        ["2611-028","万历十五年","黄仁宇","中华书局",2006,"历史传记","八成新",14,"预留","2026-11-20","预留至12月22日"],
+        ["2611-026","皮囊","蔡崇达","天津人民出版社",2014,"文学小说","九成新",13,"在售","2026-11-19",""],
+        ["2611-024","局外人","加缪","上海译文出版社",2010,"文学小说","八成新",11,"在售","2026-11-18",""],
+        ["2611-022","挪威的森林","村上春树","上海译文出版社",2007,"文学小说","八成新",12,"在售","2026-11-17",""],
+        ["2611-020","纽约摄影学院摄影教材（上册）","纽约摄影学院","中国摄影出版社",2010,"艺术设计","八成新",35,"在售","2026-11-16","仅上册"],
+        ["2611-018","伯里曼人体结构绘画教学","乔治·伯里曼","广西美术出版社",2002,"艺术设计","七成新",28,"在售","2026-11-15","内页有临摹痕迹"],
+        ["2611-016","富爸爸穷爸爸","罗伯特·清崎","四川人民出版社",2011,"经济管理","八成新",14,"在售","2026-11-14",""],
+        ["2611-014","国富论","亚当·斯密","商务印书馆",2015,"经济管理","九成新",30,"在售","2026-11-13",""],
+        ["2611-012","灌篮高手（第1卷）","井上雄彦","长春出版社",2011,"漫画绘本","八成新",10,"在售","2026-11-12",""],
+        ["2611-010","哆啦A梦（第5卷）","藤子·F·不二雄","吉林美术出版社",2009,"漫画绘本","七成新",7,"在售","2026-11-11",""],
+        ["2611-008","神奇校车·地球内部探秘","乔安娜·柯尔","贵州人民出版社",2011,"少年读物","九成新",15,"在售","2026-11-10",""],
+        ["2611-006","昆虫记","法布尔","译林出版社",2013,"科普读物","八成新",17,"在售","2026-11-09",""],
+        ["2610-051","高等数学（第七版上册）","同济大学数学系","高等教育出版社",2014,"教辅教材","水损严重",null,"不可售","2026-10-30","泡水粘连，待处理"],
+        ["2610-049","线性代数（第六版）","同济大学数学系","高等教育出版社",2014,"教辅教材","有笔记",9,"在售","2026-10-29",""],
+        ["2610-047","中国通史","吕思勉","中华书局",2015,"历史传记","八成新",22,"在售","2026-10-28",""],
+        ["23","（封面缺失，书名无法辨认）","","",2014,"少年读物","地图缺失",null,"不可售","2023-09-14","第163页有折角，夹页一张，未取出"],
+        ["2610-045","边城","沈从文","人民文学出版社",2002,"文学小说","纸张泛黄",8,"在售","2026-10-26",""],
+        ["2610-043","白鹿原","陈忠实","人民文学出版社",2012,"文学小说","八成新",18,"在售","2026-10-25",""],
+        ["2610-041","骆驼祥子","老舍","人民文学出版社",2000,"文学小说","七成新",7,"已售","2026-10-24",""],
+        ["2610-039","皮皮鲁传","郑渊洁","二十一世纪出版社",2006,"少年读物","八成新",10,"在售","2026-10-23",""],
+        ["2610-037","草房子","曹文轩","江苏少年儿童出版社",2009,"少年读物","八成新",9,"在售","2026-10-22",""],
+        ["2610-035","青铜葵花","曹文轩","江苏少年儿童出版社",2012,"少年读物","九成新",11,"在售","2026-10-21",""],
+        ["2610-033","植物学","王全喜","科学出版社",2012,"科普读物","八成新",25,"在售","2026-10-20",""],
+        ["2610-031","本草纲目（校点本）","李时珍","人民卫生出版社",2005,"生活休闲","七成新",40,"在售","2026-10-19","大部头，自提"],
+        ["2610-029","囚徒健身","保罗·威德","北京科学技术出版社",2013,"生活休闲","八成新",19,"在售","2026-10-18",""],
+        ["2610-027","新版标准日本语（初级上）","课程教材研究所","人民教育出版社",2005,"外语学习","有笔记",15,"在售","2026-10-17","含光盘"],
+        ["2610-025","牛津高阶英汉双解词典（第8版）","A.S.霍恩比","商务印书馆",2014,"工具书","书脊磨损",65,"在售","2026-10-16",""],
+        ["2610-023","辞海（第六版缩印本）","夏征农","上海辞书出版社",2010,"工具书","书脊断裂",null,"不可售","2026-10-15","装订损坏，暂不出售"],
+        ["2610-021","现代汉语词典（第7版）","中国社会科学院语言研究所","商务印书馆",2016,"工具书","九成新",68,"在售","2026-10-14",""],
+        ["2610-019","唐诗三百首","蘅塘退士","中华书局",2009,"古典文学","八成新",14,"在售","2026-10-13",""],
+        ["2610-017","资治通鉴（节选本）","司马光","中华书局",2013,"历史传记","八成新",26,"在售","2026-10-12",""],
+        ["2610-015","苏菲的世界","乔斯坦·贾德","作家出版社",2007,"文学小说","八成新",15,"预留","2026-10-11","预留至12月21日"],
+        ["2609-044","百年孤独","加西亚·马尔克斯","南海出版公司",2011,"文学小说","八成新",20,"在售","2026-09-27",""],
+        ["2609-042","飘","玛格丽特·米切尔","译林出版社",2010,"文学小说","七成新",24,"在售","2026-09-26",""],
+        ["2609-040","傲慢与偏见","简·奥斯汀","译林出版社",2010,"文学小说","八成新",13,"在售","2026-09-25",""],
+        ["2609-038","钢铁是怎样炼成的","奥斯特洛夫斯基","人民文学出版社",1995,"文学小说","泛黄有划线",6,"在售","2026-09-24",""],
+        ["2609-036","爱的教育","亚米契斯","华东师范大学出版社",2009,"少年读物","八成新",10,"在售","2026-09-23",""],
+        ["2609-034","格林童话","格林兄弟","人民文学出版社",2010,"少年读物","八成新",12,"在售","2026-09-22",""],
+        ["2609-032","安徒生童话","安徒生","上海译文出版社",2008,"少年读物","七成新",11,"已售","2026-09-21",""],
+        ["2609-030","十万个为什么（第六版）","韩启德","少年儿童出版社",2013,"科普读物","八成新",55,"在售","2026-09-20","全套18册，缺一册"],
+        ["2609-028","果壳中的宇宙","史蒂芬·霍金","湖南科学技术出版社",2011,"科普读物","九成新",18,"在售","2026-09-19",""],
+        ["2609-026","影响力","罗伯特·西奥迪尼","中国人民大学出版社",2010,"经济管理","八成新",21,"在售","2026-09-18",""],
+        ["2609-024","小狗钱钱","博多·舍费尔","南海出版公司",2009,"经济管理","八成新",12,"在售","2026-09-17",""],
+        ["2609-022","财务报表分析","张新民","中国人民大学出版社",2014,"经济管理","有划线",23,"在售","2026-09-16",""],
+        ["2609-020","中国美术史","洪再新","中国美术学院出版社",2000,"艺术设计","七成新",32,"在售","2026-09-15",""],
+        ["2609-018","色彩构成","赵国志","辽宁美术出版社",2003,"艺术设计","有划线",14,"在售","2026-09-14",""],
+        ["2609-016","考研英语历年真题解析","张剑","世界图书出版公司",2018,"教辅教材","有笔记",18,"在售","2026-09-13","含解析册"],
+        ["2609-014","公务员行测历年真题集","华图教育研究中心","人民日报出版社",2020,"教辅教材","八成新",25,"在售","2026-09-12",""],
+        ["2609-012","五年中考三年模拟·数学","曲一线","首都师范大学出版社",2019,"教辅教材","有笔记",16,"在售","2026-09-11",""],
+        ["2609-010","断舍离","山下英子","广西科学技术出版社",2013,"生活休闲","九成新",12,"在售","2026-09-10",""],
+        ["2609-008","怦然心动的人生整理魔法","近藤麻理惠","湖南文艺出版社",2014,"生活休闲","八成新",13,"在售","2026-09-09",""],
+        ["2609-006","海贼王（第60卷）","尾田荣一郎","浙江人民美术出版社",2013,"漫画绘本","八成新",9,"在售","2026-09-08",""],
+        ["2609-004","名侦探柯南（第75卷）","青山刚昌","长春出版社",2013,"漫画绘本","七成新",8,"在售","2026-09-07",""],
+        ["2608-039","三国演义（上下册）","罗贯中","人民文学出版社",1998,"古典文学","纸张泛黄",28,"在售","2026-08-29","套装不拆卖"],
+        ["2608-037","西游记（上下册）","吴承恩","人民文学出版社",2010,"古典文学","八成新",30,"在售","2026-08-28","套装不拆卖"],
+        ["2608-035","史记（选）","司马迁","中华书局",2011,"历史传记","八成新",19,"在售","2026-08-27",""],
+        ["2608-033","呼兰河传","萧红","人民文学出版社",2002,"文学小说","七成新",9,"在售","2026-08-26",""],
+        ["2608-031","城南旧事","林海音","中国青年出版社",2003,"少年读物","八成新",8,"在售","2026-08-25",""]
+      ];
+
+      var ZONES = {
+        "文学小说": "A区", "古典文学": "A区", "少年读物": "B区", "漫画绘本": "B区",
+        "历史传记": "C区", "科普读物": "C区", "生活休闲": "D区", "教辅教材": "E区",
+        "外语学习": "E区", "艺术设计": "F区", "经济管理": "F区", "工具书": "柜台后"
+      };
+
+      var page = 1, pageSize = 20, filtered = STOCK.slice();
+
+      var rowsEl = document.getElementById("rows");
+      var pagerEl = document.getElementById("pager");
+      var statsEl = document.getElementById("stats");
+      var kwEl = document.getElementById("kw");
+      var catEl = document.getElementById("cat");
+      var statusEl = document.getElementById("status");
+
+      (function fillCats() {
+        var seen = {};
+        STOCK.forEach(function (r) { seen[r[5]] = true; });
+        Object.keys(seen).forEach(function (c) {
+          var o = document.createElement("option");
+          o.value = c; o.textContent = c;
+          catEl.appendChild(o);
+        });
+      })();
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (ch) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+      }
+      function statusClass(s) {
+        return s === "在售" ? "st-ok" : s === "预留" ? "st-hold" : s === "已售" ? "st-sold" : "st-off";
+      }
+      function blankOr(v) {
+        return v === "" || v == null ? '<span class="blank">—</span>' : esc(v);
+      }
+
+      function applyFilter() {
+        var kw = kwEl.value.trim().toLowerCase();
+        var cat = catEl.value, st = statusEl.value;
+        filtered = STOCK.filter(function (r) {
+          if (cat && r[5] !== cat) return false;
+          if (st && r[8] !== st) return false;
+          if (kw) {
+            var hay = (r[0] + " " + r[1] + " " + r[2] + " " + r[3] + " " + r[10]).toLowerCase();
+            if (hay.indexOf(kw) === -1) return false;
+          }
+          return true;
+        });
+        page = 1;
+        render();
+      }
+
+      function render() {
+        var total = filtered.length;
+        var pages = Math.max(1, Math.ceil(total / pageSize));
+        if (page > pages) page = pages;
+        var start = (page - 1) * pageSize;
+        var slice = filtered.slice(start, start + pageSize);
+
+        var onSale = STOCK.filter(function (r) { return r[8] === "在售"; }).length;
+        statsEl.innerHTML =
+          "<span>在库登记 <b>" + STOCK.length + "</b> 条</span>" +
+          "<span>在售 <b>" + onSale + "</b> 条</span>" +
+          "<span>本次查询 <b>" + total + "</b> 条</span>" +
+          "<span>最后更新 <b>2026-12-20 21:40</b></span>";
+
+        if (!slice.length) {
+          rowsEl.innerHTML = '<tr class="empty-row"><td colspan="11">没有查到符合条件的书。可以换个关键词，或直接来电帮您找。</td></tr>';
+        } else {
+          rowsEl.innerHTML = slice.map(function (r) {
+            var idx = STOCK.indexOf(r);
+            var price = r[7] == null
+              ? '<td class="price none" data-label="售价">—</td>'
+              : '<td class="price" data-label="售价">¥' + r[7] + "</td>";
+            return "<tr>" +
+              '<td class="no" data-label="编号">' + esc(r[0]) + "</td>" +
+              '<td data-label="书名"><button type="button" class="title-btn" data-idx="' + idx + '">' + esc(r[1]) + "</button></td>" +
+              '<td data-label="作者">' + blankOr(r[2]) + "</td>" +
+              '<td data-label="出版社">' + blankOr(r[3]) + "</td>" +
+              '<td class="year" data-label="出版年">' + r[4] + "</td>" +
+              '<td data-label="分类">' + esc(r[5]) + "</td>" +
+              '<td data-label="品相">' + esc(r[6]) + "</td>" +
+              price +
+              '<td data-label="状态"><span class="' + statusClass(r[8]) + '">' + esc(r[8]) + "</span></td>" +
+              '<td class="date" data-label="入库日期">' + esc(r[9]) + "</td>" +
+              '<td class="remark" data-label="备注">' + blankOr(r[10]) + "</td>" +
+              "</tr>";
+          }).join("");
+        }
+
+        var html = '<span>共 ' + total + " 条 · 第 " + page + " / " + pages + " 页</span>";
+        html += '<button type="button" data-pg="prev"' + (page <= 1 ? " disabled" : "") + ">上一页</button>";
+        for (var i = 1; i <= pages; i++) {
+          html += '<button type="button" data-pg="' + i + '"' +
+            (i === page ? ' aria-current="page"' : "") + ">" + i + "</button>";
+        }
+        html += '<button type="button" data-pg="next"' + (page >= pages ? " disabled" : "") + ">下一页</button>";
+        html += '<span class="spacer"></span><label for="pageSize">每页</label>' +
+          '<select id="pageSize">' +
+          [20, 50, 100].map(function (n) {
+            return '<option value="' + n + '"' + (n === pageSize ? " selected" : "") + ">" + n + " 条</option>";
+          }).join("") + "</select>";
+        pagerEl.innerHTML = html;
+      }
+
+      document.getElementById("queryForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        applyFilter();
+      });
+      kwEl.addEventListener("input", applyFilter);
+      catEl.addEventListener("change", applyFilter);
+      statusEl.addEventListener("change", applyFilter);
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        kwEl.value = ""; catEl.value = ""; statusEl.value = "";
+        applyFilter();
+      });
+
+      pagerEl.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-pg]");
+        if (!btn || btn.disabled) return;
+        var pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+        if (btn.dataset.pg === "prev") page = Math.max(1, page - 1);
+        else if (btn.dataset.pg === "next") page = Math.min(pages, page + 1);
+        else page = parseInt(btn.dataset.pg, 10);
+        render();
+        document.getElementById("stock").scrollIntoView({ block: "start" });
+      });
+      pagerEl.addEventListener("change", function (e) {
+        if (e.target.id === "pageSize") {
+          pageSize = parseInt(e.target.value, 10);
+          page = 1;
+          render();
+        }
+      });
+
+      var modalBack = document.getElementById("modalBack");
+      function shelfOf(r) {
+        if (r[8] === "不可售" && r[0] === "23") return "后仓 · 未上架";
+        if (r[8] === "不可售") return "后仓 · 待处理区";
+        var zone = ZONES[r[5]] || "A区";
+        var n = 0;
+        for (var i = 0; i < r[0].length; i++) n += r[0].charCodeAt(i);
+        return zone + " · 第" + (n % 6 + 1) + "排";
+      }
+      rowsEl.addEventListener("click", function (e) {
+        var btn = e.target.closest(".title-btn");
+        if (!btn) return;
+        var r = STOCK[parseInt(btn.dataset.idx, 10)];
+        var fields = [
+          ["编号", r[0]], ["书名", r[1]], ["作者", r[2]], ["出版社", r[3]],
+          ["出版年", r[4]], ["分类", r[5]], ["品相", r[6]],
+          ["售价", r[7] == null ? "" : "¥" + r[7]],
+          ["状态", r[8]], ["入库日期", r[9]], ["存放位置", shelfOf(r)], ["备注", r[10]]
+        ];
+        document.getElementById("modalDl").innerHTML = fields.map(function (f) {
+          return "<dt>" + esc(f[0]) + "</dt><dd>" + blankOr(f[1]) + "</dd>";
+        }).join("");
+        modalBack.classList.add("open");
+        document.getElementById("modalClose").focus();
+      });
+      function closeModal() { modalBack.classList.remove("open"); }
+      document.getElementById("modalClose").addEventListener("click", closeModal);
+      modalBack.addEventListener("click", function (e) { if (e.target === modalBack) closeModal(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
+
+      render();
+    </script>
+  </body>
+</html>

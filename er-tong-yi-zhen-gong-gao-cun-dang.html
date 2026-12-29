@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>儿童义诊公告存档</title>
+<style>
+  /* 老站排版：表格布局、宋体小字、间距随手留的，不对齐就不对齐了 */
+  body {
+    margin: 0;
+    background: #fff;
+    color: #000;
+    font-family: "SimSun", "宋体", "Songti SC", serif;
+    font-size: 12px;
+    line-height: 150%;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  a { color: #000; }
+  button, input, select { font-family: "SimSun", "宋体", serif; font-size: 12px; color: #000; background: #fff; }
+  button { cursor: pointer; }
+  ::placeholder { color: #000; opacity: 1; }
+  :focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
+
+  .wrap { width: 782px; max-width: 100%; margin: 4px auto 0; padding: 0 6px 0 14px; box-sizing: border-box; }
+
+  table.top { width: 100%; border-collapse: collapse; }
+  table.top td { padding: 3px 0; font-size: 12px; vertical-align: top; }
+  table.top td.r { text-align: right; white-space: nowrap; }
+  table.top a { text-decoration: none; }
+  table.top a:hover { text-decoration: underline; }
+
+  .mast { padding: 26px 0 2px 3px; }
+  .mast h1 {
+    margin: 0; font-family: "SimHei", "黑体", "Heiti SC", sans-serif;
+    font-size: 27px; font-weight: bold; line-height: 1.25;
+  }
+  .mast .sub { margin: 7px 0 0 2px; font-size: 12px; }
+  .mast .sub b { font-size: 13px; }
+
+  .navline { border-top: 1px solid #000; border-bottom: 1px solid #000; margin-top: 13px; padding: 5px 0 5px 3px; }
+  .navline button {
+    background: #fff; border: 0; padding: 1px 2px; font-size: 14px; text-decoration: underline;
+  }
+  .navline button.on { font-weight: bold; text-decoration: none; }
+  .navline .sep { margin: 0 9px 0 7px; }
+
+  .notice-bar { margin: 8px 0 0 2px; font-size: 12px; }
+  .notice-bar marquee { width: 100%; }
+
+  .crumb { margin: 15px 0 0 2px; font-size: 12px; }
+
+  table.layout { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  table.layout > tbody > tr > td { vertical-align: top; padding: 0; }
+  td.maincell { width: 566px; padding-right: 21px !important; }
+  td.sidecell { width: 195px; padding-top: 41px !important; }
+
+  h2.sec { font-size: 14px; margin: 10px 0 0 1px; padding-bottom: 4px; border-bottom: 1px solid #000; }
+  h2.sec .small { font-size: 12px; font-weight: normal; margin-left: 14px; }
+
+  .tools { margin: 13px 0 4px 2px; font-size: 12px; line-height: 2.1; }
+  .tools input[type="search"] { width: 168px; height: 19px; border: 1px solid #000; padding: 1px 3px; vertical-align: middle; }
+  .tools select { height: 21px; border: 1px solid #000; vertical-align: middle; }
+  .tools .count { margin-left: 11px; }
+
+  table.list { width: 100%; border-collapse: collapse; margin-top: 5px; }
+  table.list td { padding: 6px 4px 5px 0; border-bottom: 1px dotted #000; vertical-align: top; }
+  table.list tr:nth-child(3n) td { padding-top: 8px; padding-bottom: 7px; }
+  table.list tr:nth-child(4n) td { padding-bottom: 4px; }
+  table.list tr.row { cursor: pointer; }
+  table.list tr.row:hover td.title .t { text-decoration: underline; }
+  td.no { width: 88px; font-size: 12px; white-space: nowrap; padding-top: 8px !important; }
+  td.title { font-size: 14px; }
+  td.title small { display: block; font-size: 12px; margin: 3px 0 0 13px; }
+  td.date { width: 86px; font-size: 12px; white-space: nowrap; text-align: right; padding-top: 8px !important; }
+  .empty { padding: 38px 0 30px 20px; font-size: 14px; }
+  .listfoot { margin: 11px 0 0 2px; font-size: 12px; }
+
+  .box { border: 1px solid #000; margin-bottom: 17px; }
+  .box h3 { margin: 0; font-size: 12px; padding: 4px 7px 3px; border-bottom: 1px solid #000; }
+  .box h3.big { font-size: 13px; }
+  .box .in { padding: 7px 8px 8px 9px; font-size: 12px; line-height: 185%; }
+  .box .in a { text-decoration: underline; }
+  .box .in a.plain { text-decoration: none; }
+  .box .in a.plain:hover { text-decoration: underline; }
+
+  .back { background: #fff; border: 0; padding: 2px 0; font-size: 12px; text-decoration: underline; margin-left: 1px; }
+  article.detail h2 {
+    font-family: "SimHei", "黑体", "Heiti SC", sans-serif;
+    font-size: 18px; text-align: center; margin: 21px 8px 9px; line-height: 1.5;
+  }
+  .meta-line { text-align: center; font-size: 12px; padding-bottom: 9px; border-bottom: 1px solid #000; margin: 0 4px; }
+  table.meta { border-collapse: collapse; margin: 17px 0 15px 26px; font-size: 12px; }
+  table.meta th, table.meta td { border: 1px solid #000; padding: 4px 10px 3px 8px; text-align: left; }
+  table.meta th { font-weight: bold; white-space: nowrap; width: 76px; }
+  article.detail p { font-size: 14px; line-height: 185%; margin: 0 6px 9px 4px; text-indent: 2em; }
+  article.detail p:nth-of-type(2) { margin-bottom: 14px; }
+  article.detail p.no-indent { text-indent: 0; font-size: 12px; margin-left: 9px; }
+  .sign { text-align: right; margin: 29px 34px 0 0; }
+  .sign p { text-indent: 0; font-size: 14px; margin-bottom: 3px; }
+
+  h3.sub { font-size: 14px; margin: 23px 0 7px 5px; }
+  table.roster { border-collapse: collapse; margin: 0 0 13px 5px; }
+  table.roster td { border: 1px solid #000; padding: 4px 13px 3px; font-size: 12px; text-align: center; }
+
+  .related { border-top: 1px solid #000; margin: 34px 2px 0 1px; padding-top: 9px; font-size: 12px; line-height: 190%; }
+  .related button.link { background: #fff; border: 0; padding: 0; font-size: 12px; text-align: left; text-decoration: underline; }
+  .notice { display: none; border: 1px solid #000; padding: 6px 9px; margin: 7px 30px 4px 0; font-size: 12px; line-height: 170%; }
+  .notice.show { display: block; }
+
+  footer { margin-top: 43px; }
+  footer hr { border: 0; border-top: 1px solid #000; margin: 0 0 11px; }
+  footer .in { text-align: center; font-size: 12px; line-height: 190%; padding-bottom: 23px; }
+
+  @media (max-width: 700px) {
+    .wrap { padding: 0 10px 0 12px; }
+    .mast { padding-top: 18px; }
+    .mast h1 { font-size: 23px; }
+    table.layout, table.layout > tbody, table.layout > tbody > tr,
+    td.maincell, td.sidecell { display: block; width: auto; }
+    td.maincell { padding-right: 0 !important; }
+    td.sidecell { padding-top: 30px !important; }
+    td.no { display: none; }
+    td.date { width: 78px; }
+    table.meta { margin-left: 4px; }
+    .tools input[type="search"] { width: 138px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <table class="top"><tr>
+    <td>云岭县卫生健康局&nbsp;·&nbsp;信息公开</td>
+    <td class="r"><a href="#" data-dead>设为首页</a>&nbsp;|&nbsp;<a href="#" data-dead>加入收藏</a></td>
+  </tr></table>
+
+  <div class="mast">
+    <h1>儿童义诊公告存档</h1>
+    <p class="sub">公 益 义 诊&nbsp;&nbsp;·&nbsp;&nbsp;<b>健康筛查</b>&nbsp;&nbsp;·&nbsp;&nbsp;公告公示</p>
+  </div>
+
+  <div class="navline" id="nav"><button data-act="home" class="on">公告存档</button><span class="sep">|</span><button data-act="about">存档说明</button><span class="sep">|</span><button data-act="contact">联系我们</button></div>
+
+  <div class="notice-bar"><marquee scrollamount="3" aria-label="本站通知">【通知】本站为历史公告存档，最后更新：2020年1月15日。2017年网站系统迁移期间，个别早期公告未能完整保存，如有疑问请联系县卫生健康局办公室。&nbsp;&nbsp;&nbsp;&nbsp;现行义诊安排以县卫生健康局最新发布为准。</marquee></div>
+
+  <div class="crumb">您现在的位置：首页&nbsp;&gt;&nbsp;信息公开&nbsp;&gt;&nbsp;<b id="crumbHere">儿童义诊公告</b></div>
+
+  <table class="layout"><tr>
+    <td class="maincell"><main id="main"></main></td>
+    <td class="sidecell">
+      <div class="box">
+        <h3 class="big">存档概况</h3>
+        <div class="in">
+          收录年份：2015 — 2020<br>
+          已归档公告：<span id="statCount">—</span><br>
+          义诊期数：6 期<br>
+          累计服务儿童：1,842 人次
+        </div>
+      </div>
+      <div class="box">
+        <h3>存档说明</h3>
+        <div class="in">本站收录2015年至2020年间发布的儿童义诊公告。2017年网站系统迁移期间，个别早期公告未能完整保存，如有疑问请联系县卫生健康局办公室。</div>
+      </div>
+      <div class="box">
+        <h3>常用链接</h3>
+        <div class="in">
+          ·&nbsp;<a href="#" data-dead>县人民医院儿科门诊时间</a><br>
+          ·&nbsp;<a href="#" data-dead class="plain">儿童疫苗接种点一览</a><br>
+          ·&nbsp;<a href="#" data-dead>乡镇卫生院联系方式</a>
+        </div>
+      </div>
+    </td>
+  </tr></table>
+
+  <footer>
+    <hr>
+    <div class="in">
+      主办单位：云岭县卫生健康局办公室&nbsp;&nbsp;咨询电话：(0XXX) 612-XXXX<br>
+      本站公告为历史存档，现行义诊安排以县卫生健康局最新发布为准。<br>
+      建议使用IE8.0以上版本浏览器、1024×768分辨率浏览本站&nbsp;&nbsp;您是本站第 001842 位访客<br>
+      Copyright © 2015-2020 云岭县卫生健康局
+    </div>
+  </footer>
+</div>
+
+<script>
+var POSTS = [
+  { no:"YZ-2015-001", date:"2015-04-12", title:"2015年春季儿童义诊（第1期）安排公告", place:"县人民医院门诊楼二层", doctor:"王建国（主任医师）", count:186, kind:"义诊",
+    body:["为方便乡镇儿童就近接受健康检查，县卫生健康局定于4月18日至19日在县人民医院开展春季儿童义诊，项目包括身高体重测量、视力筛查、口腔检查及生长发育咨询。","请家长携带儿童预防接种证提前到各乡镇卫生院登记，义诊当日按登记顺序签到。"] },
+  { no:"YZ-2015-002", date:"2015-09-06", title:"秋季入园儿童健康检查通知", place:"各乡镇卫生院", doctor:"李秀梅（副主任医师）", count:324, kind:"通知",
+    body:["新学期入园儿童健康检查将于9月14日起分批进行，请各幼儿园按通知时间组织儿童前往辖区卫生院检查。","检查项目及注意事项已下发至各园，请家长留意园内公告。"] },
+  { no:"YZ-2016-003", date:"2016-05-08", title:"2016年春季儿童义诊（第2期）安排公告", place:"县妇幼保健院", doctor:"王建国（主任医师）", count:204, kind:"义诊",
+    body:["第2期春季儿童义诊定于5月14日在县妇幼保健院举行，在往年项目基础上新增营养咨询与贫血筛查。","本次义诊实行预约制，名额204名，约满为止。"] },
+  { no:"YZ-2016-004", date:"2016-10-23", title:"儿童视力筛查结果领取通知", place:"县妇幼保健院一楼大厅", doctor:"张海涛（主治医师）", count:157, kind:"通知",
+    body:["10月视力筛查结果已经整理完毕，请家长凭登记编号于工作日前往县妇幼保健院领取。","筛查提示需进一步检查的儿童，可在领取时现场预约眼科门诊。"] },
+  { no:"YZ-2017-023", date:"2017-03-19", title:"2017年春季儿童义诊（第3期）名单公示", place:"白塔镇卫生院", doctor:"M.L.", count:23, kind:"公示", roster:true,
+    body:["2017年春季儿童义诊（第3期）已于3月18日在白塔镇卫生院完成。本期为定向预约，预约儿童23名，实际签到23名。现将参加名单编号公示如下，家长可凭编号核对。","经主治医生评估，本期23名儿童均建议参加后续复诊。复诊时间与地点将另行公告，请家长留意本站通知，并保持登记时预留的联系方式畅通。"] },
+  { no:"YZ-2017-005", date:"2017-06-11", title:"夏季儿童肠道健康宣传周活动通知", place:"县文化广场", doctor:"刘春燕（主治医师）", count:412, kind:"活动",
+    body:["6月19日至25日为夏季儿童肠道健康宣传周，县疾控中心将在县文化广场设立咨询台，发放宣传资料。","活动期间每日上午9时有专题讲座，欢迎家长参加。"] },
+  { no:"YZ-2017-006", date:"2017-11-05", title:"冬季呼吸道疾病预防义诊咨询公告", place:"县人民医院门诊大厅", doctor:"陈志强（副主任医师）", count:268, kind:"义诊",
+    body:["入冬以来呼吸道疾病进入高发期，县人民医院儿科将于11月12日开展预防咨询义诊，解答家长关于流感疫苗接种等问题。","咨询无需预约，请按现场顺序排队。"] },
+  { no:"YZ-2018-007", date:"2018-04-15", title:"2018年春季儿童义诊（第5期）安排公告", place:"县妇幼保健院", doctor:"李秀梅（副主任医师）", count:231, kind:"义诊",
+    body:["第5期春季儿童义诊定于4月21日在县妇幼保健院举行，项目包括生长发育评估、视力与听力筛查、口腔检查。","预约名额231名，请家长通过各乡镇卫生院登记。"] },
+  { no:"YZ-2018-008", date:"2018-08-26", title:"儿童口腔涂氟活动报名通知", place:"县口腔医院", doctor:"赵敏（主治医师）", count:140, kind:"活动",
+    body:["9月全国爱牙日期间，县口腔医院将为3至6岁儿童免费涂氟，名额140名。","请家长于9月5日前到社区卫生服务站报名。"] },
+  { no:"YZ-2019-009", date:"2019-04-07", title:"2019年春季儿童义诊（第6期）安排公告", place:"县人民医院门诊楼二层", doctor:"王建国（主任医师）", count:255, kind:"义诊",
+    body:["第6期春季儿童义诊定于4月13日至14日举行，继续实行预约制。","本期新增心理行为发育咨询，有需要的家长可在登记时注明。"] },
+  { no:"YZ-2019-010", date:"2019-09-15", title:"秋季儿童营养咨询门诊开放通知", place:"县妇幼保健院三楼", doctor:"刘春燕（主治医师）", count:96, kind:"通知",
+    body:["县妇幼保健院营养咨询门诊自9月23日起每周二、周四开放，接受儿童营养与喂养问题咨询。","请提前电话预约。"] },
+  { no:"YZ-2020-011", date:"2020-01-15", title:"关于义诊公告发布渠道调整的说明", place:"—", doctor:"县卫生健康局办公室", count:null, kind:"说明",
+    body:["自2020年起，儿童义诊公告统一通过县卫生健康局微信公众号发布，本站不再更新，仅保留历史公告存档。","感谢各位家长多年来的关注。"] }
+];
+
+var main = document.getElementById("main");
+var crumbHere = document.getElementById("crumbHere");
+document.getElementById("statCount").textContent = POSTS.length + " 篇";
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+function renderList(year, q) {
+  crumbHere.textContent = "儿童义诊公告";
+  var rows = POSTS.filter(function(p){
+    if (year && p.date.indexOf(year) !== 0) return false;
+    if (q) {
+      var hay = p.no + p.title + p.place + p.doctor + p.kind;
+      if (hay.toLowerCase().indexOf(q.toLowerCase()) === -1) return false;
+    }
+    return true;
+  });
+  var years = ["", "2015","2016","2017","2018","2019","2020"];
+  var html = '<h2 class="sec">&gt;&gt; 公告存档<span class="small">（按发布日期倒序）</span></h2>'
+    + '<div class="tools">关键字：<input type="search" id="q" value="' + esc(q||"") + '" aria-label="搜索公告">'
+    + '&nbsp;&nbsp;年份：<select id="year" aria-label="按年份筛选">'
+    + years.map(function(y){ return '<option value="'+y+'"'+(y===year?" selected":"")+'>'+(y? y+"年":"全部年份")+'</option>'; }).join("")
+    + '</select><span class="count">共 ' + rows.length + ' 篇</span></div>';
+
+  if (!rows.length) {
+    html += '<div class="empty">未找到符合条件的公告。</div>';
+  } else {
+    html += '<table class="list"><tbody>';
+    rows.slice().reverse().forEach(function(p){
+      html += '<tr class="row" data-no="'+p.no+'" tabindex="0" role="button" aria-label="'+esc(p.title)+'">'
+        + '<td class="no">'+p.no+'</td>'
+        + '<td class="title">·&nbsp;<span class="t">'+esc(p.title)+'</span> ['+p.kind+']<small>'+esc(p.place)+'</small></td>'
+        + '<td class="date">['+p.date+']</td></tr>';
+    });
+    html += '</tbody></table>'
+      + '<div class="listfoot">第 1 页 / 共 1 页&nbsp;&nbsp;首页&nbsp;上一页&nbsp;下一页&nbsp;尾页</div>';
+  }
+  main.innerHTML = html;
+
+  var qEl = document.getElementById("q"), yEl = document.getElementById("year");
+  qEl.addEventListener("input", function(){ var v=qEl.value, s=qEl.selectionStart; renderList(yEl.value, v);
+    var n=document.getElementById("q"); n.focus(); n.setSelectionRange(s,s); });
+  yEl.addEventListener("change", function(){ renderList(yEl.value, qEl.value); });
+  main.querySelectorAll("tr.row").forEach(function(tr){
+    function open(){ renderDetail(tr.getAttribute("data-no")); }
+    tr.addEventListener("click", open);
+    tr.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(); } });
+  });
+}
+
+function renderDetail(no) {
+  var idx = POSTS.findIndex(function(p){ return p.no === no; });
+  var p = POSTS[idx];
+  if (!p) return;
+  crumbHere.textContent = "公告详情";
+  var prev = POSTS[idx-1], next = POSTS[idx+1];
+
+  var html = '<button class="back" id="back">[返回公告列表]</button>'
+    + '<article class="detail"><h2>'+esc(p.title)+'</h2>'
+    + '<div class="meta-line">发布单位：云岭县卫生健康局&nbsp;&nbsp;发布日期：'+p.date+'&nbsp;&nbsp;公告编号：'+p.no+'</div>'
+    + '<table class="meta">'
+    + '<tr><th>义诊地点</th><td>'+esc(p.place)+'</td></tr>'
+    + '<tr><th>主治医生</th><td>'+esc(p.doctor)+'</td></tr>'
+    + (p.count !== null ? '<tr><th>'+(p.roster ? "参加儿童" : "服务人数")+'</th><td>'+p.count+' 名</td></tr>' : '')
+    + '</table>'
+    + p.body.map(function(t){ return '<p>'+esc(t)+'</p>'; }).join("");
+
+  if (p.roster) {
+    html += '<h3 class="sub">参加名单（编号）：</h3><table class="roster">';
+    for (var i=1;i<=p.count;i++) {
+      if ((i-1) % 5 === 0) html += '<tr>';
+      html += '<td>YZ-' + ("00"+i).slice(-3) + '</td>';
+      if (i % 5 === 0 || i === p.count) html += '</tr>';
+    }
+    html += '</table><p class="no-indent">注：为保护儿童隐私，本站仅公示登记编号，不公示姓名。</p>';
+  }
+
+  html += '<div class="sign"><p>云岭县卫生健康局</p><p>'+p.date.replace(/-/g,"年").replace(/年(\d\d)$/,"月$1日")+'</p></div>';
+
+  html += '<div class="related">';
+  if (prev) html += '<div>上一篇：<button class="link" data-go="'+prev.no+'">'+esc(prev.title)+'</button></div>';
+  if (p.roster) {
+    html += '<div>相关公告：<button class="link" id="goneLink">2017年儿童义诊（第4期）复诊安排公告</button></div>'
+      + '<div class="notice" id="goneNotice">系统提示：该公告已下线，或尚未归档至本站。如需查询，请联系县卫生健康局办公室。</div>';
+  }
+  if (next) html += '<div>下一篇：<button class="link" data-go="'+next.no+'">'+esc(next.title)+'</button></div>';
+  html += '</div></article>';
+
+  main.innerHTML = html;
+  window.scrollTo(0,0);
+  document.getElementById("back").addEventListener("click", function(){ renderList("", ""); });
+  main.querySelectorAll("[data-go]").forEach(function(b){
+    b.addEventListener("click", function(){ renderDetail(b.getAttribute("data-go")); });
+  });
+  var gone = document.getElementById("goneLink");
+  if (gone) gone.addEventListener("click", function(){
+    document.getElementById("goneNotice").classList.add("show");
+  });
+}
+
+function renderSimple(title, paras) {
+  crumbHere.textContent = title;
+  main.innerHTML = '<h2 class="sec">&gt;&gt; '+title+'</h2><article class="detail" style="margin-top:15px;">'
+    + paras.map(function(t){ return '<p>'+esc(t)+'</p>'; }).join("") + '</article>';
+  window.scrollTo(0,0);
+}
+
+document.getElementById("nav").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#nav button").forEach(function(x){ x.classList.remove("on"); });
+  b.classList.add("on");
+  if (b.dataset.act === "home") renderList("", "");
+  if (b.dataset.act === "about") renderSimple("存档说明", [
+    "本站收录2015年至2020年间云岭县儿童义诊相关公告，包括义诊安排、名单公示及活动通知。",
+    "2017年网站系统迁移期间，个别早期公告未能完整保存。公告编号以归档时登记为准，如与纸质原件不一致，以纸质原件为准。",
+    "自2020年起，义诊公告统一通过县卫生健康局微信公众号发布，本站仅作历史存档，不再更新。"
+  ]);
+  if (b.dataset.act === "contact") renderSimple("联系我们", [
+    "云岭县卫生健康局办公室",
+    "咨询电话：(0XXX) 612-XXXX（工作日 8:30–17:30）",
+    "地址：云岭县政务服务中心三楼"
+  ]);
+});
+
+document.querySelectorAll("[data-dead]").forEach(function(a){
+  a.addEventListener("click", function(e){ e.preventDefault(); });
+});
+
+renderList("", "");
+</script>
+</body>
+</html>

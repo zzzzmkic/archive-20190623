@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>青藏高原气象观测数据查询</title>
+<style>
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:#fff;color:#000;
+    font-family:SimSun,"Songti SC",serif;
+    font-size:13px;line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  a{color:#000;text-decoration:underline}
+  button,select,input{min-height:28px;font:inherit;color:#000}
+  /* 老式定宽版心，左右两条细线，里面的东西并不都对齐 */
+  .page{max-width:782px;margin:0 auto;background:#fff;min-height:100vh;border-left:1px solid #000;border-right:1px solid #000}
+  .masthead{background:#fff;color:#000;padding:23px 18px 11px 27px;text-align:left;border-bottom:3px double #000}
+  .masthead .org{font-size:12px;letter-spacing:.55em;margin-left:3px}
+  .masthead h1{margin:7px 0 3px;font-family:KaiTi,"Kaiti SC",SimSun,serif;font-size:27px;letter-spacing:.13em;font-weight:700}
+  .masthead .en{font-family:"Times New Roman",SimSun,serif;font-size:10px;letter-spacing:.07em;text-transform:uppercase;margin-left:5px}
+  .nav{background:#fff;display:flex;flex-wrap:wrap;justify-content:flex-start;padding:0 10px 0 21px;border-bottom:1px solid #000}
+  .nav button{appearance:none;border:0;background:#fff;color:#000;cursor:pointer;padding:7px 17px 6px 15px;font-size:13px;letter-spacing:.09em;position:relative}
+  .nav button:nth-child(2){padding-left:19px;padding-right:14px}
+  .nav button:nth-child(3){padding-left:16px;padding-right:21px}
+  .nav button:not(:last-child)::after{content:"|";position:absolute;right:-3px;top:7px;font-size:11px}
+  .nav button:hover{text-decoration:underline}
+  .nav button[aria-current="page"]{font-weight:700;text-decoration:underline}
+  .ticker{display:flex;gap:5px;align-items:baseline;background:#fff;border-bottom:1px dotted #000;padding:6px 13px 7px 25px;font-size:12px;line-height:1.5;flex-wrap:wrap}
+  .ticker b{white-space:nowrap}
+  .ticker .spacer{flex:1}
+  .ticker .today{white-space:nowrap;margin-left:18px}
+  main{padding:15px 15px 5px 25px}
+  .crumb{font-size:12px;padding-bottom:2px;margin:0 88px 17px 1px}
+  h2.sec{font-family:SimHei,"Heiti SC",sans-serif;font-size:15px;font-weight:700;margin:23px 0 9px;padding-bottom:3px;border-bottom:1px solid #000;letter-spacing:.05em}
+  #view-query h2.sec{margin-top:3px;margin-right:67px}
+  #view-stations h2.sec{font-size:16px;margin-right:13px}
+  #view-notes h2.sec{margin-right:131px}
+  #view-contact h2.sec{margin-right:46px}
+  p.intro{margin:0 9px 13px 0;text-align:justify;text-indent:2em;line-height:1.72}
+  .query{border:1px solid #000;background:#fff;padding:13px 14px 11px 19px;margin:0 29px 7px 5px}
+  .query .row{display:flex;flex-wrap:wrap;gap:11px 23px;align-items:end}
+  .field{display:flex;flex-direction:column;gap:3px}
+  .field label{font-size:12px;margin-left:1px}
+  .field select,.field input[type="date"]{border:1px solid #000;background:#fff;padding:2px 4px;border-radius:0;font-size:13px}
+  #stationSel{width:198px}
+  #startDate{width:151px}
+  #endDate{width:146px}
+  .btn{appearance:none;border:1px solid #000;background:#fff;color:#000;cursor:pointer;padding:3px 21px 4px;border-radius:0;letter-spacing:.32em;text-indent:.32em;white-space:nowrap;font-size:13px;margin-bottom:1px}
+  .btn:hover{text-decoration:underline}
+  .btn.ghost{letter-spacing:0;text-indent:0;padding:3px 13px 4px;font-size:12px;margin-bottom:0}
+  .query .hint{font-size:12px;margin:11px 3px 0 2px;line-height:1.62}
+  .err{display:none;font-weight:700;font-size:12px;margin-top:8px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:17px 37px 5px 2px}
+  .toolbar .info{font-size:12px}
+  .toolbar .spacer{flex:1}
+  #view-query .tablewrap{margin-right:19px}
+  #view-stations .tablewrap{margin:11px 5px 0 7px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+  caption{text-align:left;padding:4px 2px 6px;background:#fff;font-weight:700;font-size:13px;letter-spacing:.04em}
+  caption .cap-sub{font-weight:400;font-size:12px;margin-left:15px}
+  th{background:#fff;font-weight:700;padding:4px 3px 3px;border:1px solid #000;white-space:nowrap;text-align:center;font-size:12px}
+  td{padding:3px 5px 4px;border:1px solid #000;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;background:#fff;line-height:1.45}
+  tbody tr:nth-child(even) td{padding-top:4px;padding-bottom:3px}
+  td.station{text-align:left;padding-left:7px}
+  td.station button{appearance:none;border:0;background:#fff;cursor:pointer;color:#000;padding:2px;min-height:24px;font-size:13px;text-align:left;text-decoration:underline}
+  .code{font-family:"Times New Roman",SimSun,serif;font-size:11px;margin-right:8px}
+  .foot-note{font-size:12px;margin:11px 43px 0 2px;line-height:1.66}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 43px;margin-right:17px}
+  dl.notes{margin:0}
+  dl.notes dt{font-family:SimHei,"Heiti SC",sans-serif;font-size:13px;font-weight:700;margin-top:17px}
+  dl.notes dd{margin:3px 0 0;text-align:justify;text-indent:2em;line-height:1.72}
+  ul.plain{margin:7px 0;padding-left:19px;line-height:1.78}
+  ul.plain li{margin:4px 0}
+  .hidden{display:none!important}
+  footer{margin-top:36px;border-top:3px double #000;background:#fff;padding:15px 17px 25px 25px;font-size:12px}
+  .maint{margin-bottom:15px}
+  .maint h3{margin:0 0 8px;font-family:SimHei,"Heiti SC",sans-serif;font-size:13px;letter-spacing:.36em}
+  .maint ul{margin:0 0 0 2px;padding:0;list-style:none;font-size:12px;line-height:1.86}
+  .maint li:nth-child(3){margin-left:7px}
+  .maint li:nth-child(5){margin-left:3px}
+  .maint time{margin-right:13px;font-family:"Times New Roman",SimSun,serif;font-variant-numeric:tabular-nums}
+  .foot-line{display:flex;flex-wrap:wrap;gap:5px 29px;justify-content:flex-start;margin-top:11px}
+  .counter{font-variant-numeric:tabular-nums;margin-left:auto;margin-right:39px}
+  .counter b{font-weight:700}
+  @media (max-width:760px){
+    .page{border-left:0;border-right:0}
+    .masthead{padding:19px 13px 10px 19px}
+    .masthead h1{font-size:23px;letter-spacing:.09em}
+    .masthead .org{letter-spacing:.38em}
+    .nav{padding-left:7px}
+    .nav button{padding:7px 11px 6px 10px}
+    .nav button:nth-child(2),.nav button:nth-child(3){padding-left:12px;padding-right:11px}
+    .ticker{padding-left:17px;padding-right:11px}
+    .ticker .today{margin-left:0}
+    main{padding:13px 11px 4px 16px}
+    footer{padding:14px 13px 23px 17px}
+    .crumb{margin-right:6px}
+    #view-query h2.sec,#view-stations h2.sec,#view-notes h2.sec,#view-contact h2.sec{margin-right:4px}
+    p.intro{margin-right:2px}
+    .query{margin:0 3px 7px 1px;padding:12px 11px 10px 13px}
+    .toolbar{margin-right:5px}
+    #view-query .tablewrap,#view-stations .tablewrap{margin-right:1px;margin-left:0}
+    .foot-note{margin-right:5px}
+    .cols{grid-template-columns:1fr;margin-right:3px}
+    .field{flex:1 1 138px}
+    .field select,.field input[type="date"],#stationSel,#startDate,#endDate{min-width:0;width:100%}
+    .btn{flex:1 1 auto}
+    .btn.ghost{flex:0 1 auto}
+    th,td{padding:4px 3px;font-size:12px}
+    td.station{padding-left:5px}
+    .col-hide{display:none}
+    .counter{margin-right:2px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="org">青 藏 高 原 气 象 观 测 网</div>
+    <h1>气象观测数据查询</h1>
+    <div class="en">Qinghai–Tibet Plateau Meteorological Observation Data Service</div>
+  </header>
+
+  <nav class="nav" aria-label="主导航">
+    <button type="button" data-view="query" aria-current="page">数据查询</button>
+    <button type="button" data-view="stations">站点信息</button>
+    <button type="button" data-view="notes">数据说明</button>
+    <button type="button" data-view="contact">联系我们</button>
+  </nav>
+
+  <div class="ticker">
+    <b>【通知】</b>
+    <span>本站数据每日 08 时、20 时两次更新，历史数据可查询至 2008 年 1 月 1 日。如遇个别站点数据缺测，属正常现象，请勿重复提交查询。</span>
+    <span class="spacer"></span>
+    <span class="today" id="todayLine"></span>
+  </div>
+
+  <main>
+    <div class="crumb">您现在的位置：<span>首页</span> &gt; <span id="crumbHere">数据查询</span></div>
+
+    <!-- ============ 数据查询 ============ -->
+    <section id="view-query">
+      <h2 class="sec">观测数据查询</h2>
+      <p class="intro">本系统提供青藏高原地区 24 个地面气象观测站的日观测数据，包括气温、气压、相对湿度、风速风向、降水量及日出日落时刻。请选择站点与日期范围后点击“查询”，查询结果以表格形式列出，可导出为 CSV 文件保存。</p>
+
+      <form class="query" id="queryForm">
+        <div class="row">
+          <div class="field">
+            <label for="stationSel">观测站点</label>
+            <select id="stationSel"></select>
+          </div>
+          <div class="field">
+            <label for="startDate">起始日期</label>
+            <input type="date" id="startDate" min="2008-01-01">
+          </div>
+          <div class="field">
+            <label for="endDate">结束日期</label>
+            <input type="date" id="endDate" min="2008-01-01">
+          </div>
+          <button class="btn" type="submit">查 询</button>
+          <button class="btn ghost" type="button" id="resetBtn">恢复默认</button>
+        </div>
+        <div class="err" id="formErr" role="alert"></div>
+        <div class="hint">说明：单次查询日期范围不超过 31 天；选择“全部站点”时仅显示结束日期当日的观测值。点击表格中的站点名称可查看该站近 14 日数据。</div>
+      </form>
+
+      <div class="toolbar">
+        <span class="info" id="resultInfo"></span>
+        <span class="spacer"></span>
+        <button class="btn ghost" type="button" id="csvBtn">导出 CSV</button>
+      </div>
+
+      <div class="tablewrap">
+        <table id="resultTable">
+          <caption id="resultCaption"></caption>
+          <thead id="resultHead"></thead>
+          <tbody id="resultBody"></tbody>
+        </table>
+      </div>
+      <p class="foot-note">
+        注：1. 气温、气压为当日 14 时观测值；日出、日落为该站当日天文计算时刻（北京时间）。
+        2. “--:--”表示该项无观测记录；降水量“0.0”表示当日无降水。
+        3. 数据经初步质量控制后发布，未经订正的数据请勿用于正式业务。
+      </p>
+    </section>
+
+    <!-- ============ 站点信息 ============ -->
+    <section id="view-stations" class="hidden">
+      <h2 class="sec">观测站点一览</h2>
+      <p class="intro">青藏高原气象观测网现有地面观测站 24 个，其中基准站 6 个、基本站 18 个。站点按编号顺序排列，点击站点名称可查询其近期观测数据。</p>
+      <div class="tablewrap" style="margin-top:12px">
+        <table>
+          <caption>站点基本信息表<span class="cap-sub">坐标为 WGS-84，海拔为观测场海拔高度</span></caption>
+          <thead>
+            <tr>
+              <th>站号</th><th style="text-align:left">站名</th>
+              <th class="col-hide">纬度</th><th class="col-hide">经度</th>
+              <th>海拔 (m)</th><th class="col-hide">建站年份</th><th>类型</th>
+            </tr>
+          </thead>
+          <tbody id="stationBody"></tbody>
+        </table>
+      </div>
+      <p class="foot-note">注：个别站点坐标因测绘资料复核尚未完成，暂以“--”标注，待复核结束后统一补录。</p>
+    </section>
+
+    <!-- ============ 数据说明 ============ -->
+    <section id="view-notes" class="hidden">
+      <h2 class="sec">数据说明</h2>
+      <div class="cols">
+        <dl class="notes">
+          <dt>数据来源</dt>
+          <dd>本站数据由各观测站自动气象站采集，经省级气象信息中心汇总后逐日入库。人工观测项目由值班观测员按《地面气象观测规范》在规定时次记录。</dd>
+          <dt>观测时次</dt>
+          <dd>自动站数据为逐时采集，本站页面显示当日 14 时观测值；日出、日落时刻按站点经纬度逐日计算。数据入库时间为每日 08 时与 20 时两次。</dd>
+          <dt>缺测处理</dt>
+          <dd>仪器故障、通信中断或极端天气条件下可能出现缺测，页面以“--”或“--:--”表示。缺测数据不作插补，用户引用时请注明。</dd>
+        </dl>
+        <dl class="notes">
+          <dt>质量控制</dt>
+          <dd>入库数据经范围检查、时间一致性检查与空间一致性检查三级质量控制。明显超出气候极值的记录将被标记并暂缓发布，待台站核实后补发。</dd>
+          <dt>使用须知</dt>
+          <dd>本站数据供科研与教学使用，公开发表时请注明数据来源。批量数据申请请通过“联系我们”页面所列方式与数据中心联系，并填写数据使用申请表。</dd>
+          <dt>常见问题</dt>
+          <dd>如查询结果长时间未更新，请先确认所选日期是否超出数据入库范围；如同一站点连续多日数据相同，多为该站通信链路异常，数据中心将按维护流程处理，一般无需用户反馈。</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ 联系我们 ============ -->
+    <section id="view-contact" class="hidden">
+      <h2 class="sec">联系我们</h2>
+      <div class="cols">
+        <div>
+          <ul class="plain">
+            <li>单位：青藏高原气象观测数据中心</li>
+            <li>地址：西藏自治区拉萨市城关区藏大东路 15 号</li>
+            <li>邮编：850000</li>
+            <li>值班电话：0891-63×××××（工作日 09:00–17:00）</li>
+            <li>电子邮箱：data@qtp-obs.example.cn</li>
+          </ul>
+        </div>
+        <div>
+          <ul class="plain">
+            <li>数据申请：请发送邮件至上述邮箱，主题注明“数据申请”。</li>
+            <li>故障反馈：请注明站号、日期及异常项目，以便核查。</li>
+            <li>本站不受理天气预报业务咨询，天气预报请查阅当地气象台发布信息。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="maint">
+      <h3>系 统 维 护 记 录</h3>
+      <ul>
+        <li><time>2008-03-14</time>观测网一期 24 个站点全部完成自动站改造，数据实现逐日入库。</li>
+        <li><time>2009-06-02</time>更换 007 号站气压传感器，6 月 1 日气压数据已订正。</li>
+        <li><time>2010-11-19</time>数据查询页面改版，新增 CSV 导出功能。</li>
+        <li><time>2011-04-08</time>023 号站时钟模块更换，待与授时中心校准后恢复逐时上报。</li>
+        <li><time>2012-09-27</time>服务器机房搬迁，9 月 28 日至 29 日数据延迟入库，现已补齐。</li>
+        <li><time>2014-05-16</time>历史数据回溯至 2008 年 1 月 1 日，早期纸质报表数字化工作完成。</li>
+      </ul>
+    </div>
+    <div class="foot-line">
+      <span>版权所有 © 青藏高原气象观测数据中心　藏ICP备0900XXXX号</span>
+      <span class="counter">您是本站第 <b>0012847</b> 位访问者</span>
+    </div>
+    <div class="foot-line" style="margin-top:6px">
+      <span>建议使用 1024×768 以上分辨率浏览本站</span>
+      <span id="footUpdate"></span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* 站点表：站号、站名、纬度、经度、海拔、建站年、类型、基准气温、基准气压 */
+  var STATIONS = [
+    ["001","拉萨站","29°40′N","91°08′E",3649,1952,"基准站",11.2,652.4],
+    ["002","日喀则站","29°15′N","88°53′E",3836,1956,"基本站",9.6,637.1],
+    ["003","林芝站","29°40′N","94°20′E",2992,1953,"基本站",13.8,707.5],
+    ["004","昌都站","31°09′N","97°10′E",3306,1954,"基本站",11.9,679.2],
+    ["005","那曲站","31°29′N","92°04′E",4507,1954,"基准站",3.4,578.6],
+    ["006","狮泉河站","32°30′N","80°05′E",4278,1961,"基本站",5.1,596.3],
+    ["007","格尔木站","36°25′N","94°54′E",2808,1956,"基准站",12.6,724.8],
+    ["008","德令哈站","37°22′N","97°22′E",2982,1956,"基本站",10.4,708.9],
+    ["009","玉树站","33°01′N","96°58′E",3681,1951,"基本站",8.7,649.7],
+    ["010","玛沁站","34°28′N","100°15′E",3719,1953,"基本站",6.9,646.2],
+    ["011","西宁站","36°37′N","101°46′E",2261,1954,"基准站",13.1,774.5],
+    ["012","刚察站","37°20′N","100°08′E",3301,1958,"基本站",6.2,680.4],
+    ["013","康定站","30°03′N","101°57′E",2616,1951,"基本站",13.5,746.1],
+    ["014","马尔康站","31°54′N","102°14′E",2664,1953,"基本站",12.8,741.6],
+    ["015","定日站","28°38′N","87°05′E",4300,1971,"基本站",7.3,594.8],
+    ["016","聂拉木站","28°11′N","85°58′E",3810,1966,"基本站",8.1,638.9],
+    ["017","普兰站","30°17′N","81°15′E",3901,1973,"基本站",8.9,631.4],
+    ["018","改则站","32°18′N","84°03′E",4415,1973,"基本站",4.2,586.7],
+    ["019","双湖站","33°11′N","88°51′E",4925,2012,"基本站",0.6,543.2],
+    ["020","昆仑山口站","35°43′N","94°04′E",4767,1997,"基本站",-1.8,556.9],
+    ["021","唐古拉山口站","32°52′N","91°55′E",5100,1997,"基本站",-3.1,528.4],
+    ["022","纳木错站","30°46′N","90°59′E",4730,2005,"基准站",1.5,560.1],
+    ["023","尼玛西站","--°--′N","--°--′E","3,---",1987,"基本站",6.4,642.3],
+    ["024","申扎站","30°57′N","88°42′E",4672,1978,"基本站",2.8,565.8]
+  ];
+  var ANOMALY = "023";
+  var WINDS = ["北风","东北风","东风","东南风","南风","西南风","西风","西北风"];
+
+  function $(id){return document.getElementById(id);}
+  function pad(n){return (n<10?"0":"")+n;}
+  function fmtDate(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+  function parseDate(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+  function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x;}
+
+  /* 确定性伪随机：同一站点同一天永远得到同一组“观测值” */
+  function hash(str){
+    var h=2166136261;
+    for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=(h*16777619)>>>0;}
+    return h;
+  }
+  function rnd(seed,salt){
+    var h=hash(seed+"|"+salt);
+    h^=h<<13;h>>>=0;h^=h>>17;h^=h<<5;h>>>=0;
+    return (h%100000)/100000;
+  }
+
+  function sunTimes(st,date){
+    /* 按纬度与日期粗算日出日落（北京时间），仅作页面显示 */
+    var lat=parseFloat(st[2])||30;
+    var start=new Date(date.getFullYear(),0,0);
+    var doy=Math.floor((date-start)/86400000);
+    var decl=-23.44*Math.cos((doy+10)/365*2*Math.PI)*Math.PI/180;
+    var latR=lat*Math.PI/180;
+    var cosH=-Math.tan(latR)*Math.tan(decl);
+    cosH=Math.max(-1,Math.min(1,cosH));
+    var halfDay=Math.acos(cosH)*12/Math.PI;
+    var lon=parseFloat(st[3])||90;
+    var noon=12+(120-lon)/15; /* 经度订正到北京时间 */
+    function hm(t){
+      var H=Math.floor(t),M=Math.round((t-H)*60);
+      if(M===60){H++;M=0;}
+      return pad(H)+":"+pad(M);
+    }
+    return [hm(noon-halfDay),hm(noon+halfDay)];
+  }
+
+  function observation(st,date){
+    var key=st[0]+"|"+fmtDate(date);
+    if(st[0]===ANOMALY){
+      return {temp:"6.4",press:"642.3",hum:"41",windDir:"西北风",windSpd:"0.0",
+              rain:"0.0",sunrise:"--:--",sunset:"--:--",updated:"06:00"};
+    }
+    var doy=Math.floor((date-new Date(date.getFullYear(),0,0))/86400000);
+    var seasonal=Math.sin((doy-105)/365*2*Math.PI)*9.5;
+    var temp=st[7]+seasonal+(rnd(key,"t")-0.5)*5.2;
+    var press=st[8]+(rnd(key,"p")-0.5)*7.4;
+    var hum=Math.round(18+rnd(key,"h")*58);
+    var windDir=WINDS[Math.floor(rnd(key,"wd")*8)%8];
+    var windSpd=(rnd(key,"ws")*8.6).toFixed(1);
+    var rain=rnd(key,"r")>0.78?(rnd(key,"r2")*9.4).toFixed(1):"0.0";
+    var sun=sunTimes(st,date);
+    var upd=rnd(key,"u")>0.5?"20:00":"08:00";
+    return {temp:temp.toFixed(1),press:press.toFixed(1),hum:String(hum),
+            windDir:windDir,windSpd:windSpd,rain:rain,
+            sunrise:sun[0],sunset:sun[1],updated:upd};
+  }
+
+  /* ---------- 视图切换 ---------- */
+  var TITLES={query:"数据查询",stations:"站点信息",notes:"数据说明",contact:"联系我们"};
+  var navBtns=document.querySelectorAll(".nav button");
+  navBtns.forEach(function(btn){
+    btn.addEventListener("click",function(){
+      navBtns.forEach(function(b){b.removeAttribute("aria-current");});
+      btn.setAttribute("aria-current","page");
+      Object.keys(TITLES).forEach(function(k){
+        $("view-"+k).classList.toggle("hidden",k!==btn.dataset.view);
+      });
+      $("crumbHere").textContent=TITLES[btn.dataset.view];
+      window.scrollTo(0,0);
+    });
+  });
+
+  /* ---------- 初始化表单 ---------- */
+  var today=new Date(); today.setHours(0,0,0,0);
+  var sel=$("stationSel");
+  var optAll=document.createElement("option");
+  optAll.value="ALL"; optAll.textContent="全部站点（24 个）";
+  sel.appendChild(optAll);
+  STATIONS.forEach(function(st){
+    var o=document.createElement("option");
+    o.value=st[0]; o.textContent=st[0]+"　"+st[1];
+    sel.appendChild(o);
+  });
+  function setDefaults(){
+    sel.value="ALL";
+    $("endDate").value=fmtDate(today);
+    $("endDate").max=fmtDate(today);
+    $("startDate").value=fmtDate(addDays(today,-6));
+    $("startDate").max=fmtDate(today);
+    $("formErr").style.display="none";
+  }
+
+  var WEEK=["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+  $("todayLine").textContent="今天是 "+today.getFullYear()+" 年 "+(today.getMonth()+1)+" 月 "+today.getDate()+" 日　"+WEEK[today.getDay()];
+  $("footUpdate").textContent="页面最近更新："+fmtDate(today)+" 20:00";
+
+  /* ---------- 结果渲染 ---------- */
+  var lastRows=[]; /* 供 CSV 导出 */
+  function cellMiss(v){
+    return v.indexOf("--")===0?'<span class="miss">'+v+"</span>":v;
+  }
+  function renderAll(date){
+    $("resultCaption").innerHTML="全部站点观测数据<span class=\"cap-sub\">"+fmtDate(date)+"　14 时观测值</span>";
+    $("resultHead").innerHTML="<tr><th style=\"text-align:left\">站点</th><th>气温 (℃)</th><th class=\"col-hide\">气压 (hPa)</th>"+
+      "<th class=\"col-hide\">相对湿度 (%)</th><th class=\"col-hide\">风向</th><th>风速 (m/s)</th>"+
+      "<th class=\"col-hide\">降水量 (mm)</th><th>日出</th><th>日落</th><th class=\"col-hide\">更新时间</th></tr>";
+    var html=""; lastRows=[["站号","站名","日期","气温(℃)","气压(hPa)","相对湿度(%)","风向","风速(m/s)","降水量(mm)","日出","日落","更新时间"]];
+    STATIONS.forEach(function(st){
+      var o=observation(st,date);
+      html+="<tr><td class=\"station\"><span class=\"code\">"+st[0]+"</span>"+
+        "<button type=\"button\" data-station=\""+st[0]+"\">"+st[1]+"</button></td>"+
+        "<td>"+o.temp+"</td><td class=\"col-hide\">"+o.press+"</td><td class=\"col-hide\">"+o.hum+"</td>"+
+        "<td class=\"col-hide\">"+o.windDir+"</td><td>"+o.windSpd+"</td><td class=\"col-hide\">"+o.rain+"</td>"+
+        "<td>"+cellMiss(o.sunrise)+"</td><td>"+cellMiss(o.sunset)+"</td><td class=\"col-hide\">"+o.updated+"</td></tr>";
+      lastRows.push([st[0],st[1],fmtDate(date),o.temp,o.press,o.hum,o.windDir,o.windSpd,o.rain,o.sunrise,o.sunset,o.updated]);
+    });
+    $("resultBody").innerHTML=html;
+    $("resultInfo").textContent="共查询到 24 个站点 "+fmtDate(date)+" 的观测数据。";
+    bindStationButtons();
+  }
+  function renderStation(st,start,end){
+    $("resultCaption").innerHTML=st[0]+"　"+st[1]+" 观测数据<span class=\"cap-sub\">"+fmtDate(start)+" 至 "+fmtDate(end)+"</span>";
+    $("resultHead").innerHTML="<tr><th style=\"text-align:left\">日期</th><th>气温 (℃)</th><th class=\"col-hide\">气压 (hPa)</th>"+
+      "<th class=\"col-hide\">相对湿度 (%)</th><th class=\"col-hide\">风向</th><th>风速 (m/s)</th>"+
+      "<th class=\"col-hide\">降水量 (mm)</th><th>日出</th><th>日落</th><th class=\"col-hide\">更新时间</th></tr>";
+    var html="",count=0;
+    lastRows=[["站号","站名","日期","气温(℃)","气压(hPa)","相对湿度(%)","风向","风速(m/s)","降水量(mm)","日出","日落","更新时间"]];
+    for(var d=new Date(start.getTime());d<=end;d=addDays(d,1)){
+      var o=observation(st,d); count++;
+      html+="<tr><td class=\"station\">"+fmtDate(d)+"　"+WEEK[d.getDay()].slice(2)+"</td>"+
+        "<td>"+o.temp+"</td><td class=\"col-hide\">"+o.press+"</td><td class=\"col-hide\">"+o.hum+"</td>"+
+        "<td class=\"col-hide\">"+o.windDir+"</td><td>"+o.windSpd+"</td><td class=\"col-hide\">"+o.rain+"</td>"+
+        "<td>"+cellMiss(o.sunrise)+"</td><td>"+cellMiss(o.sunset)+"</td><td class=\"col-hide\">"+o.updated+"</td></tr>";
+      lastRows.push([st[0],st[1],fmtDate(d),o.temp,o.press,o.hum,o.windDir,o.windSpd,o.rain,o.sunrise,o.sunset,o.updated]);
+    }
+    $("resultBody").innerHTML=html;
+    $("resultInfo").textContent="共查询到 "+st[1]+" "+count+" 天的观测数据。";
+  }
+  function stationByCode(code){
+    for(var i=0;i<STATIONS.length;i++) if(STATIONS[i][0]===code) return STATIONS[i];
+    return null;
+  }
+  function showStationRecent(code){
+    var st=stationByCode(code); if(!st) return;
+    sel.value=code;
+    $("endDate").value=fmtDate(today);
+    $("startDate").value=fmtDate(addDays(today,-13));
+    renderStation(st,addDays(today,-13),today);
+    /* 切回查询视图 */
+    navBtns.forEach(function(b){
+      if(b.dataset.view==="query") b.setAttribute("aria-current","page");
+      else b.removeAttribute("aria-current");
+    });
+    Object.keys(TITLES).forEach(function(k){
+      $("view-"+k).classList.toggle("hidden",k!=="query");
+    });
+    $("crumbHere").textContent="数据查询";
+    window.scrollTo(0,0);
+  }
+  function bindStationButtons(){
+    document.querySelectorAll("[data-station]").forEach(function(b){
+      b.addEventListener("click",function(){showStationRecent(b.dataset.station);});
+    });
+  }
+
+  /* ---------- 查询提交 ---------- */
+  $("queryForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var err=$("formErr"); err.style.display="none";
+    var s=$("startDate").value, en=$("endDate").value;
+    if(!s||!en){err.textContent="请选择起始日期与结束日期。";err.style.display="block";return;}
+    var start=parseDate(s),end=parseDate(en);
+    if(end<start){err.textContent="结束日期不能早于起始日期，请重新选择。";err.style.display="block";return;}
+    if(end>today){err.textContent="结束日期不能晚于今天，未来日期尚无观测数据。";err.style.display="block";return;}
+    if((end-start)/86400000>30){err.textContent="单次查询日期范围不超过 31 天，请缩小范围后重试。";err.style.display="block";return;}
+    if(sel.value==="ALL") renderAll(end);
+    else renderStation(stationByCode(sel.value),start,end);
+  });
+  $("resetBtn").addEventListener("click",function(){
+    setDefaults(); renderAll(today);
+  });
+
+  /* ---------- CSV 导出 ---------- */
+  $("csvBtn").addEventListener("click",function(){
+    if(!lastRows.length) return;
+    var csv="\ufeff"+lastRows.map(function(r){return r.join(",");}).join("\r\n");
+    var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="qtp_observation_"+fmtDate(today)+".csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+  });
+
+  /* ---------- 站点信息表 ---------- */
+  var shtml="";
+  STATIONS.forEach(function(st){
+    shtml+="<tr><td>"+st[0]+"</td><td class=\"station\">"+
+      "<button type=\"button\" data-station=\""+st[0]+"\">"+st[1]+"</button></td>"+
+      "<td class=\"col-hide\">"+cellMiss(st[2])+"</td><td class=\"col-hide\">"+cellMiss(st[3])+"</td>"+
+      "<td>"+cellMiss(String(st[4]))+"</td><td class=\"col-hide\">"+st[5]+"</td><td>"+st[6]+"</td></tr>";
+  });
+  $("stationBody").innerHTML=shtml;
+  bindStationButtons();
+
+  setDefaults();
+  renderAll(today);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>测绘成果目录查询</title>
+<style>
+/* 本站建于2009年, 后来只改过几次数据, 样式就一直这样了 */
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:8px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    background:#fff;color:#000;
+    font-family:SimSun,"Songti SC",serif;
+    font-size:14px;line-height:1.55;
+  }
+  ::selection{background:#000;color:#fff}
+  a{color:#000;text-decoration:underline}
+  a:visited{color:#000}
+  a:hover{text-decoration:none}
+  button,input,select{font-family:SimSun,"Songti SC",serif;color:#000;background:#fff}
+  input::placeholder{color:#000}
+  :focus-visible{outline:1px dotted #000;outline-offset:2px}
+
+  /* 固定宽度, 靠左, 右边空着一大片 */
+  .wrap{width:782px;max-width:100%;margin:2px 0 0 14px;background:#fff;min-height:100vh}
+
+  .topstrip{font-size:12px;padding:3px 2px 5px 6px;border-bottom:1px solid #000;overflow:hidden}
+  .topstrip span:last-child{float:right;margin-top:2px;margin-right:9px}
+  .topstrip a{margin:0 1px}
+  .topstrip a:last-child{text-decoration:none}
+
+  .banner{text-align:left;padding:37px 0 4px 43px}
+  .banner .org{font-family:SimHei,"Heiti SC",sans-serif;font-size:15px;letter-spacing:5px;margin:0 0 11px -17px}
+  .banner h1{margin:0 0 5px 21px;font-family:SimHei,"Heiti SC",sans-serif;font-size:31px;font-weight:700;letter-spacing:7px;line-height:1.25}
+  .banner .sub{margin:7px 0 0 68px;font-family:KaiTi,"Kaiti SC",serif;font-size:15px}
+  .banner .en{margin:1px 0 0 69px;font-family:"Times New Roman",Times,serif;font-style:italic;font-size:12px;letter-spacing:1px}
+
+  .nav{text-align:left;padding:8px 0 10px 26px;margin-top:19px;border-top:1px solid #000;border-bottom:1px solid #000;line-height:1.9}
+  .nav a{font-size:15px;white-space:nowrap;margin-right:23px}
+  .nav a:nth-child(2){margin-right:31px;font-size:14px;text-decoration:none}
+  .nav a:nth-child(3){margin-right:17px}
+  .nav a:nth-child(4){margin-right:36px}
+  .nav a:nth-child(5){margin-right:21px;font-size:14px;text-decoration:none}
+  .nav a:nth-child(6){margin-right:28px}
+  .nav a:last-child{margin-right:0}
+  .nav a.on{font-weight:700;text-decoration:none}
+
+  .crumb{margin:14px 0 2px 7px;font-size:12px}
+
+  .layout{display:flex;gap:19px;align-items:flex-start}
+  .side{width:158px;flex:0 0 158px;margin-top:23px;padding-bottom:41px}
+  .side h2{font-family:SimHei,"Heiti SC",sans-serif;font-size:15px;margin:0 0 8px;padding:0 0 4px 7px;border-bottom:1px solid #000}
+  .side h2:nth-of-type(2){font-size:14px;margin-top:34px;margin-bottom:6px;padding-left:3px}
+  .side ul{list-style:none;margin:0 0 6px;padding:0}
+  .side li a{display:block;padding:3px 0 4px 16px;position:relative;font-size:13px;line-height:1.6}
+  .side li:nth-child(2) a{padding-left:19px;font-size:14px}
+  .side li:nth-child(3) a{padding-left:14px}
+  .side li:nth-child(4) a{padding-left:18px;text-decoration:none}
+  .side li:nth-child(5) a{padding-left:15px;font-size:14px}
+  .side li:nth-child(6) a{padding-left:20px}
+  .side li a::before{content:"·";position:absolute;left:5px;font-weight:700}
+  .side li:nth-child(3) a::before{left:3px}
+  .side li:nth-child(6) a::before{left:8px}
+  .side li a.on{font-weight:700;text-decoration:none}
+  .notice{font-size:12px;line-height:1.9;padding-left:4px}
+  .notice p{margin:0 0 17px}
+  .notice p:nth-child(2){margin-bottom:9px}
+  .notice p:nth-child(3){margin-bottom:26px}
+  .notice .date{display:block;text-align:right;padding-right:12px;font-family:"Times New Roman",Times,serif;font-size:12px}
+  .notice p:nth-child(2) .date{padding-right:3px}
+
+  .main{flex:1;min-width:0;margin-top:5px;padding-bottom:18px}
+  .main h2{font-family:SimHei,"Heiti SC",sans-serif;font-size:19px;margin:0 0 4px 3px;padding-bottom:5px;border-bottom:3px double #000}
+  .intro{font-size:14px;line-height:1.9;text-indent:2em;margin:15px 11px 26px 2px}
+
+  .searchbox{border:1px solid #000;padding:14px 10px 11px 17px;margin:0 5px 19px 0}
+  .searchbox .row{display:block;line-height:2}
+  .field{display:inline-block;vertical-align:bottom;margin-right:19px}
+  .field:nth-child(2){margin-right:13px}
+  .field:nth-child(3){margin-right:24px}
+  .field label{display:block;font-size:13px;line-height:1.5;margin-bottom:3px}
+  .field:nth-child(2) label{font-size:12px;margin-bottom:5px}
+  .field input,.field select{border:1px solid #000;padding:3px 5px;font-size:14px;border-radius:0;height:26px;vertical-align:bottom}
+  .field input{width:188px;max-width:100%}
+  .field select{height:24px;font-size:13px}
+  .btn{border:1px solid #000;padding:3px 19px;cursor:pointer;border-radius:0;font-size:14px;font-weight:700;height:27px;vertical-align:bottom}
+  .btn.ghost{padding:2px 11px;font-size:13px;font-weight:400;height:24px;margin-left:7px}
+  .btn:hover{text-decoration:underline}
+  .btn:disabled{cursor:default;text-decoration:line-through}
+
+  .resultbar{font-size:13px;margin:0 3px 7px 6px;overflow:hidden}
+  .resultbar span:last-child{float:right;font-size:12px;margin-top:3px;margin-right:14px}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  table.records{margin-left:1px}
+  thead th{font-family:SimHei,"Heiti SC",sans-serif;font-weight:700;text-align:center;padding:6px 4px 8px;border:1px solid #000;white-space:nowrap;font-size:13px}
+  thead th:nth-child(2){text-align:left;padding-left:9px}
+  thead th:nth-child(7){font-size:12px}
+  tbody td{padding:6px 7px;border:1px solid #000;vertical-align:top;line-height:1.6}
+  tbody tr:nth-child(even) td{padding-top:8px;padding-bottom:5px}
+  tbody tr:nth-child(3n) td{font-size:12px}
+  tbody tr:nth-child(4n) td{padding-top:10px;padding-bottom:9px}
+  td.no{white-space:nowrap;font-family:"Times New Roman",Times,serif;font-size:13px}
+  td.scale,td.year{white-space:nowrap;text-align:center}
+  td:nth-child(5),td:nth-child(6){text-align:center;white-space:nowrap}
+  td .view{white-space:nowrap}
+  .gold{font-weight:700}
+  .noresult{padding:38px 10px 44px;text-align:center;font-family:KaiTi,"Kaiti SC",serif;font-size:15px}
+
+  .pager{text-align:right;padding-right:17px;margin-top:13px;font-size:13px;line-height:2}
+  .pager button{padding:1px 5px;border:none;background:#fff;cursor:pointer;text-decoration:underline;font-size:13px}
+  .pager button:hover:not(:disabled){text-decoration:none;font-weight:700}
+  .pager button.on{font-weight:700;text-decoration:none;font-size:14px}
+  .pager button:disabled{cursor:default;text-decoration:none}
+  .pager .info{margin-left:11px;font-size:12px}
+
+  .notes{margin:47px 23px 0 4px;border-top:1px solid #000;padding-top:13px;font-size:13px}
+  .notes h3{font-family:KaiTi,"Kaiti SC",serif;font-size:16px;margin:0 0 8px 5px}
+  .notes ol{margin:0;padding-left:27px;line-height:1.95}
+  .notes li{margin-bottom:5px}
+  .notes li:nth-child(2){margin-bottom:1px}
+  .notes li:nth-child(3){margin-bottom:9px}
+
+  footer{margin-top:58px;text-align:center;font-size:12px;padding:17px 0 43px;border-top:3px double #000;line-height:2.1}
+  footer div:first-child{text-align:left;margin-left:31px;font-size:13px}
+  footer div:nth-child(2){font-size:13px;margin-top:6px}
+  .counter{font-family:"Courier New",monospace;letter-spacing:2px;border:1px solid #000;padding:0 4px}
+
+  .overlay{position:fixed;inset:0;background:#fff;display:none;align-items:flex-start;justify-content:flex-start;padding:41px 14px 28px 9%;z-index:50;overflow-y:auto}
+  .overlay.open{display:flex}
+  .sheet{background:#fff;width:100%;max-width:574px;border:1px solid #000}
+  .sheet .head{padding:9px 13px 11px 17px;border-bottom:1px solid #000;overflow:hidden}
+  .sheet .head h3{margin:2px 0 0;font-family:SimHei,"Heiti SC",sans-serif;font-size:15px;float:left}
+  .sheet .close{border:none;background:#fff;color:#000;float:right;cursor:pointer;font-size:15px;padding:2px 5px}
+  .sheet .close:hover{font-weight:700}
+  .sheet .body{padding:16px 19px 6px 15px}
+  .sheet table{font-size:13px}
+  .sheet th{text-align:left;width:104px;padding:6px 10px 7px;border:1px solid #000;font-weight:700;white-space:nowrap;font-family:SimHei,"Heiti SC",sans-serif;font-size:13px}
+  .sheet tr:nth-child(even) th{width:118px}
+  .sheet td{padding:6px 11px;border:1px solid #000;line-height:1.65}
+  .sheet tr:nth-child(3n) td{font-size:12px;padding-top:8px}
+  .sheet .foot{padding:15px 17px 19px 15px;text-align:right}
+  .sheet .foot .btn.ghost{margin-left:0;margin-right:9px}
+
+  @media (max-width:820px){
+    .wrap{margin-left:2px}
+    .layout{flex-direction:column;gap:4px}
+    .side{width:auto;flex:none;margin-top:17px;padding-bottom:2px}
+    .side ul{display:flex;flex-wrap:wrap;gap:0 17px}
+    .side li a{padding-left:13px}
+    .side .notice{display:none}
+    .side h2:nth-of-type(2){display:none}
+    .banner{padding:29px 0 2px 15px}
+    .banner h1{font-size:25px;letter-spacing:4px;margin-left:9px}
+    .banner .org{margin-left:-4px;letter-spacing:3px}
+    .banner .sub{margin-left:34px}
+    .banner .en{margin-left:35px}
+    .nav{padding-left:9px}
+    .nav a{margin-right:15px}
+    .nav a:nth-child(2){margin-right:19px}
+    .nav a:nth-child(4){margin-right:13px}
+    .overlay{padding-left:14px}
+  }
+  @media (max-width:640px){
+    body{margin:5px}
+    .topstrip span:last-child{float:none;display:block;margin:4px 0 0 13px}
+    .field{display:block;margin:0 0 11px}
+    .field input,.field select{width:100%}
+    .searchbox .btn{margin-top:4px}
+    table.records thead{display:none}
+    table.records,tbody.records-body{display:block}
+    table.records tr{display:block;border-bottom:1px solid #000;padding:9px 0 7px;margin-bottom:11px}
+    table.records tr:nth-child(even){margin-bottom:6px}
+    table.records td{display:flex;gap:11px;border:none;padding:2px 0;text-align:left;white-space:normal}
+    table.records td::before{content:attr(data-label);flex:0 0 72px;font-weight:700;font-size:13px;font-family:SimHei,"Heiti SC",sans-serif}
+    table.records td:nth-child(2)::before{flex-basis:79px}
+    .pager{text-align:left;padding-left:6px}
+    footer div:first-child{margin-left:7px}
+    .sheet th{width:92px}
+    .sheet tr:nth-child(even) th{width:99px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topstrip">
+    <span>测绘成果档案管理 · 内部目录（公开查询版）</span>
+    <span><a href="#" onclick="return false">设为首页</a> | <a href="#" onclick="return false">加入收藏</a> | <a href="#" onclick="return false">联系我们</a></span>
+  </div>
+
+  <header class="banner">
+    <p class="org">高 原 地 区 测 绘 成 果 管 理 中 心</p>
+    <h1>测绘成果目录查询</h1>
+    <p class="sub">基础地理信息成果 · 图幅档案目录</p>
+    <p class="en">Surveying &amp; Mapping Results Catalogue</p>
+  </header>
+
+  <nav class="nav" aria-label="主导航">
+    <a href="#" onclick="return false">首 页</a>
+    <a href="#" onclick="return false">中心简介</a>
+    <a href="#" class="on" aria-current="page">成果目录</a>
+    <a href="#" onclick="return false">借阅须知</a>
+    <a href="#" onclick="return false">数据服务</a>
+    <a href="#" onclick="return false">政策法规</a>
+    <a href="#" onclick="return false">下载专区</a>
+  </nav>
+
+  <div class="crumb">您当前的位置：首页 &gt; 成果目录 &gt; <b>图幅档案查询</b></div>
+
+  <div class="layout">
+    <aside class="side">
+      <h2>成果分类</h2>
+      <ul>
+        <li><a href="#" class="on" onclick="return false">图幅档案</a></li>
+        <li><a href="#" onclick="return false">控制测量成果</a></li>
+        <li><a href="#" onclick="return false">航空摄影资料</a></li>
+        <li><a href="#" onclick="return false">遥感影像目录</a></li>
+        <li><a href="#" onclick="return false">地名普查资料</a></li>
+        <li><a href="#" onclick="return false">界线测绘成果</a></li>
+      </ul>
+      <h2>通知公告</h2>
+      <div class="notice">
+        <p>2019年度图幅档案数字化工作已完成，纸质原件转入恒温库保存。<br><span class="date">2019-11-04</span></p>
+        <p>档案借阅请提前三个工作日提交申请表，节假日暂停受理。<br><span class="date">2019-09-26</span></p>
+        <p>本目录数据更新至2019年12月，此后入库成果请到馆查询。<br><span class="date">2019-12-30</span></p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <h2>图幅档案查询</h2>
+      <p class="intro">本目录收录中心历年入库的基础测绘图幅档案，可按图幅编号、图名或测绘年份检索。目录信息仅供查阅，借阅原件请按《借阅须知》办理手续。</p>
+
+      <form class="searchbox" id="searchForm">
+        <div class="row">
+          <div class="field">
+            <label for="kw">图幅编号 / 图名</label>
+            <input id="kw" type="text" placeholder="如：023 或 唐古拉" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="scaleSel">比例尺</label>
+            <select id="scaleSel">
+              <option value="">全部</option>
+              <option>1:10000</option>
+              <option>1:25000</option>
+              <option>1:50000</option>
+              <option>1:100000</option>
+              <option>1:250000</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="yearSel">测绘年份</label>
+            <select id="yearSel"><option value="">全部</option></select>
+          </div>
+          <button class="btn" type="submit">查 询</button>
+          <button class="btn ghost" type="button" id="resetBtn">重置</button>
+        </div>
+      </form>
+
+      <div class="resultbar">
+        <span id="resultInfo"></span>
+        <span>数据更新：2019-12-30</span>
+      </div>
+
+      <table class="records" aria-label="图幅档案目录">
+        <thead>
+          <tr>
+            <th>图幅编号</th><th>图名</th><th>比例尺</th><th>测绘年份</th><th>材质</th><th>存档状态</th><th>备注</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbody" class="records-body"></tbody>
+      </table>
+      <div class="noresult" id="noResult" hidden>未查询到符合条件的图幅档案，请核对检索条件后重试。</div>
+
+      <div class="pager" id="pager"></div>
+
+      <div class="notes">
+        <h3>查询说明</h3>
+        <ol>
+          <li>图幅编号由入库年份与顺序号组成，如 CH-2011-008。</li>
+          <li>“存档状态”为“借阅中”的图幅暂不受理新的借阅申请。</li>
+          <li>目录中个别早期档案字段不全，系原始登记缺失，中心不再补录。</li>
+          <li>如对目录信息有疑问，请致电档案室（工作日 9:00–17:00）。</li>
+        </ol>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <div><a href="#" onclick="return false">网站地图</a> | <a href="#" onclick="return false">隐私声明</a> | <a href="#" onclick="return false">意见反馈</a></div>
+    <div>高原地区测绘成果管理中心 版权所有 © 2009–2019</div>
+    <div>建议使用 IE8.0 以上浏览器，分辨率 1024×768 &nbsp; 访问量：<span class="counter" id="counter">0031847</span></div>
+  </footer>
+</div>
+
+<!-- detail -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <div class="head">
+      <h3 id="sheetTitle">图幅档案详情</h3>
+      <button class="close" id="closeBtn" aria-label="关闭">✕</button>
+    </div>
+    <div class="body"><table id="detailTable"></table></div>
+    <div class="foot">
+      <button class="btn ghost" id="borrowBtn" type="button">申请借阅</button>
+      <button class="btn" id="okBtn" type="button">关 闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var DATA = [
+  // [编号, 图名, 比例尺, 年份, 材质, 状态, 备注, 测绘单位, 入库日期, 存放位置]
+  ["CH-2009-001","昆仑山口及周边地区","1:50000",2009,"纸质","在库","纸质原件保存完好","第一测绘队","2009-10-14","档案室二层 A-01"],
+  ["CH-2009-002","可可西里东南部","1:100000",2009,"纸质","在库","已数字化","第一测绘队","2009-10-14","档案室二层 A-02"],
+  ["CH-2010-003","唐古拉山口地形图","1:25000",2010,"聚酯薄膜","在库","已数字化","第二测绘队","2010-06-02","档案室二层 A-05"],
+  ["CH-2010-004","沱沱河沿岸地区","1:50000",2010,"纸质","借阅中","预计下月归还","第二测绘队","2010-06-02","档案室二层 A-06"],
+  ["CH-2010-005","长江源头冰川分布图","1:100000",2010,"纸质","在库","附说明一份","冰川调查组","2010-09-21","档案室二层 B-01"],
+  ["CH-2011-006","澜沧江上游河谷","1:50000",2011,"纸质","在库","已数字化","第三测绘队","2011-04-11","档案室二层 B-03"],
+  ["CH-2011-007","怒江峡谷段地形图","1:25000",2011,"聚酯薄膜","在库","","第三测绘队","2011-04-11","档案室二层 B-04"],
+  ["CH-2011-008","念青唐古拉山南麓","1:50000",2011,"纸质","在库","纸质原件保存完好","第一测绘队","2011-08-30","档案室二层 B-07"],
+  ["CH-2011-009","纳木错湖区及周边","1:50000",2011,"纸质","在库","已数字化","湖泊调查组","2011-11-17","档案室二层 B-09"],
+  ["CH-2012-010","雅鲁藏布江中游段","1:100000",2012,"纸质","在库","","第二测绘队","2012-05-08","档案室三层 A-01"],
+  ["CH-2012-011","冈底斯山脉东段","1:100000",2012,"布基","在库","幅面较大，需双人取阅","第二测绘队","2012-05-08","档案室三层 A-02"],
+  ["CH-2012-012","羌塘高原南部","1:250000",2012,"纸质","在库","已数字化","第一测绘队","2012-10-19","档案室三层 A-04"],
+  ["CH-2012-013","色林错湖盆地区","1:50000",2012,"纸质","借阅中","","湖泊调查组","2012-10-19","档案室三层 A-05"],
+  ["CH-2013-014","巴颜喀拉山南麓","1:50000",2013,"纸质","在库","已数字化","第三测绘队","2013-03-25","档案室三层 B-01"],
+  ["CH-2013-015","黄河源头鄂陵湖区","1:50000",2013,"聚酯薄膜","在库","","第三测绘队","2013-03-25","档案室三层 B-02"],
+  ["CH-2013-016","祁连山中段地形图","1:50000",2013,"纸质","在库","纸质原件保存完好","第一测绘队","2013-07-16","档案室三层 B-05"],
+  ["CH-2013-017","青海湖环湖地区","1:100000",2013,"纸质","在库","已数字化","湖泊调查组","2013-09-09","档案室三层 B-06"],
+  ["CH-2013-018","柴达木盆地东部","1:250000",2013,"纸质","在库","","第二测绘队","2013-12-03","档案室三层 B-08"],
+  ["CH-2014-019","喜马拉雅北麓西段","1:100000",2014,"纸质","在库","已数字化","第一测绘队","2014-04-22","档案室三层 C-01"],
+  ["CH-2014-020","阿里高原湖区分布图","1:250000",2014,"纸质","在库","","湖泊调查组","2014-04-22","档案室三层 C-02"],
+  ["CH-2014-021","班公错沿岸地区","1:50000",2014,"聚酯薄膜","在库","已数字化","第二测绘队","2014-06-10","档案室三层 C-03"],
+  ["CH-2014-022","喀喇昆仑山口地形图","1:25000",2014,"纸质","借阅中","","第一测绘队","2014-06-10","档案室三层 C-04"],
+  ["CH-2014-023","西部高原未定界区域","",2014,"金色","在库","本图分四份，分别存档","","2014-06-10","未登记"],
+  ["CH-2014-024","横断山脉北段","1:100000",2014,"纸质","在库","已数字化","第三测绘队","2014-09-15","档案室三层 C-06"],
+  ["CH-2014-025","金沙江上游河谷","1:50000",2014,"纸质","在库","","第三测绘队","2014-09-15","档案室三层 C-07"],
+  ["CH-2015-026","帕米尔高原东缘","1:100000",2015,"布基","在库","幅面较大，需双人取阅","第一测绘队","2015-05-20","档案室四层 A-01"],
+  ["CH-2015-027","塔里木盆地南缘","1:250000",2015,"纸质","在库","已数字化","第二测绘队","2015-05-20","档案室四层 A-02"],
+  ["CH-2015-028","昆仑山北麓绿洲带","1:50000",2015,"纸质","在库","","第二测绘队","2015-08-13","档案室四层 A-04"],
+  ["CH-2016-029","藏北高原无人区西段","1:250000",2016,"纸质","在库","已数字化","第一测绘队","2016-06-27","档案室四层 B-01"],
+  ["CH-2016-030","普若岗日冰原地区","1:50000",2016,"聚酯薄膜","在库","附说明一份","冰川调查组","2016-06-27","档案室四层 B-02"],
+  ["CH-2016-031","当惹雍错湖区","1:50000",2016,"纸质","借阅中","","湖泊调查组","2016-10-11","档案室四层 B-03"],
+  ["CH-2017-032","念青唐古拉山西段","1:100000",2017,"纸质","在库","已数字化","第三测绘队","2017-04-18","档案室四层 C-01"],
+  ["CH-2017-033","雅鲁藏布大峡谷段","1:25000",2017,"聚酯薄膜","在库","","第三测绘队","2017-04-18","档案室四层 C-02"],
+  ["CH-2017-034","南迦巴瓦峰周边地区","1:25000",2017,"纸质","在库","纸质原件保存完好","第一测绘队","2017-11-06","档案室四层 C-04"],
+  ["CH-2018-035","羌塘高原北部","1:250000",2018,"纸质","在库","已数字化","第一测绘队","2018-07-23","档案室五层 A-01"],
+  ["CH-2018-036","可可西里西部","1:100000",2018,"纸质","在库","","第二测绘队","2018-07-23","档案室五层 A-02"],
+  ["CH-2019-037","唐古拉山脉中段","1:50000",2019,"聚酯薄膜","在库","已数字化","第二测绘队","2019-05-14","档案室五层 A-05"],
+  ["CH-2019-038","长江源头地区全图","1:250000",2019,"纸质","在库","2019年修测版","冰川调查组","2019-11-28","档案室五层 A-06"]
+];
+
+var PAGE_SIZE = 10;
+var state = { kw:"", scale:"", year:"", page:1 };
+
+var tbody = document.getElementById("tbody");
+var noResult = document.getElementById("noResult");
+var resultInfo = document.getElementById("resultInfo");
+var pager = document.getElementById("pager");
+var yearSel = document.getElementById("yearSel");
+
+(function fillYears(){
+  var years = [];
+  DATA.forEach(function(r){ if (years.indexOf(r[3]) < 0) years.push(r[3]); });
+  years.sort();
+  years.forEach(function(y){
+    var o = document.createElement("option"); o.textContent = y; o.value = y; yearSel.appendChild(o);
+  });
+})();
+
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function cell(v){
+  return v === "" || v == null ? '<span class="empty">—</span>' : esc(v);
+}
+function filtered(){
+  return DATA.filter(function(r){
+    if (state.kw && (r[0].toLowerCase().indexOf(state.kw.toLowerCase()) < 0 && r[1].indexOf(state.kw) < 0)) return false;
+    if (state.scale && r[2] !== state.scale) return false;
+    if (state.year && String(r[3]) !== state.year) return false;
+    return true;
+  });
+}
+
+function render(){
+  var rows = filtered();
+  var pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  if (state.page > pages) state.page = pages;
+  var start = (state.page - 1) * PAGE_SIZE;
+  var pageRows = rows.slice(start, start + PAGE_SIZE);
+
+  resultInfo.innerHTML = "共查询到 <b>" + rows.length + "</b> 条图幅档案";
+  noResult.hidden = rows.length > 0;
+
+  tbody.innerHTML = pageRows.map(function(r){
+    var idx = DATA.indexOf(r);
+    var mat = r[4] === "金色" ? '<span class="gold">金色</span>' : cell(r[4]);
+    return "<tr>" +
+      '<td class="no" data-label="图幅编号">' + esc(r[0]) + "</td>" +
+      '<td data-label="图名">' + esc(r[1]) + "</td>" +
+      '<td class="scale" data-label="比例尺">' + cell(r[2]) + "</td>" +
+      '<td class="year" data-label="测绘年份">' + r[3] + "</td>" +
+      '<td data-label="材质">' + mat + "</td>" +
+      '<td data-label="存档状态">' + esc(r[5]) + "</td>" +
+      '<td data-label="备注">' + cell(r[6]) + "</td>" +
+      '<td data-label="操作"><a href="#" class="view" data-idx="' + idx + '">查看详情</a></td>' +
+      "</tr>";
+  }).join("");
+
+  var links = tbody.querySelectorAll(".view");
+  for (var i = 0; i < links.length; i++){
+    links[i].addEventListener("click", function(e){
+      e.preventDefault();
+      openDetail(DATA[Number(this.getAttribute("data-idx"))]);
+    });
+  }
+
+  var html = '<button type="button" data-p="prev"' + (state.page <= 1 ? " disabled" : "") + ">上一页</button>";
+  for (var p = 1; p <= pages; p++){
+    html += '<button type="button" data-p="' + p + '"' + (p === state.page ? ' class="on"' : "") + ">" + p + "</button>";
+  }
+  html += '<button type="button" data-p="next"' + (state.page >= pages ? " disabled" : "") + ">下一页</button>";
+  html += '<span class="info">第 ' + state.page + " / " + pages + " 页</span>";
+  pager.innerHTML = html;
+  var btns = pager.querySelectorAll("button");
+  for (var j = 0; j < btns.length; j++){
+    btns[j].addEventListener("click", function(){
+      var v = this.getAttribute("data-p");
+      if (v === "prev") state.page--;
+      else if (v === "next") state.page++;
+      else state.page = Number(v);
+      render();
+    });
+  }
+}
+
+var overlay = document.getElementById("overlay");
+var detailTable = document.getElementById("detailTable");
+var borrowBtn = document.getElementById("borrowBtn");
+var current = null;
+
+function openDetail(r){
+  current = r;
+  var mat = r[4] === "金色" ? '<span class="gold">金色</span>' : cell(r[4]);
+  var rows = [
+    ["图幅编号", esc(r[0])],
+    ["图名", esc(r[1])],
+    ["比例尺", cell(r[2])],
+    ["测绘年份", String(r[3])],
+    ["材质", mat],
+    ["存档状态", esc(r[5])],
+    ["测绘单位", cell(r[7])],
+    ["入库日期", esc(r[8])],
+    ["存放位置", esc(r[9])],
+    ["备注", cell(r[6])]
+  ];
+  detailTable.innerHTML = rows.map(function(x){
+    return "<tr><th>" + x[0] + "</th><td>" + x[1] + "</td></tr>";
+  }).join("");
+  borrowBtn.textContent = "申请借阅";
+  borrowBtn.disabled = false;
+  overlay.classList.add("open");
+  document.getElementById("closeBtn").focus();
+}
+function closeDetail(){ overlay.classList.remove("open"); }
+
+document.getElementById("closeBtn").addEventListener("click", closeDetail);
+document.getElementById("okBtn").addEventListener("click", closeDetail);
+overlay.addEventListener("click", function(e){ if (e.target === overlay) closeDetail(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDetail(); });
+
+borrowBtn.addEventListener("click", function(){
+  if (!current) return;
+  if (current[5] === "借阅中"){
+    borrowBtn.textContent = "该图幅借阅中，暂不受理";
+  } else if (current[0] === "CH-2014-023"){
+    borrowBtn.textContent = "该图幅不对外借阅";
+  } else {
+    borrowBtn.textContent = "已登记，请到馆办理手续";
+  }
+  borrowBtn.disabled = true;
+});
+
+document.getElementById("searchForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  state.kw = document.getElementById("kw").value.trim();
+  state.scale = document.getElementById("scaleSel").value;
+  state.year = yearSel.value;
+  state.page = 1;
+  render();
+});
+document.getElementById("resetBtn").addEventListener("click", function(){
+  document.getElementById("kw").value = "";
+  document.getElementById("scaleSel").value = "";
+  yearSel.value = "";
+  state = { kw:"", scale:"", year:"", page:1 };
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
