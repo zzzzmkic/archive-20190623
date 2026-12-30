@@ -200,7 +200,7 @@
       <p>你写下了那句话。</p>
       <p>这么多年，我把脚印留在很多地方：一串对不上的数字、一班没有到达的航班、一条没有季节的记录、一本借不走的书……它们单独看都像出错了，只有把它们排在一起，才看得出它们在指同一个地方。</p>
       <p>那个地方，东边看不到日出，西边看不到日落。钟停在六点，季节停在原地，来的人以为自己只是路过，走的时候却把一句话留在了这里。</p>
-      <div class="phrase">时间静止之处<br />生命仍在呼唤</div>
+      <div class="phrase">我是sfz</div>
       <p>现在你听见了。留言簿的最后一页，就交给你了——你看，站里的时间，刚刚开始往前走了。</p>
       <p class="sign">—— 留下这些脚印的人</p>
     </div>
@@ -365,7 +365,7 @@
     var text = document.getElementById("content").value.trim();
     if (!text) { note.textContent = "留言内容不能为空哦。"; return; }
     var norm = text.replace(/[\s，。！？、；：,.!?;:""''「」『』《》…—\-~～]/g, "");
-    if (norm === "时间静止之处生命仍在呼唤" || norm === "时间静止的地方生命仍在呼唤") {
+    if (norm === "我是sfz" || norm === "时间静止之处生命仍在呼唤" || norm === "时间静止的地方生命仍在呼唤") {
       if (!unlocked) {
         unlocked = true;
         var ending = document.getElementById("ending");
