@@ -22,14 +22,38 @@ document.addEventListener('click',function(e){var t=e.target.textContent.trim();
 
 <script>
 (function(){
-var common=['你好呀','嗯嗯，我在','哈哈，是吧','是啊，我也这么觉得','真的吗','我也觉得','晚安，早点休息','早呀','在的，怎么啦','好久不见','吃了吗','我刚吃完','今天有点累','你呢，今天怎么样','最近忙什么呢','我刚下班','我还在外面','等我一下','刚刚没看手机','你说得对','确实','唉，别提了','慢慢来吧','别太累了','注意休息','多喝水','今天天气不错','外面好冷','我这边下雨了','周末有什么安排','我打算在家躺着','想出去走走','最近睡得不好','我也是，半夜总醒','做梦了，记不清','哈哈哈笑死','别逗我了','真的假的','我不信','那怎么办','再看看吧','应该没事','希望如此','加油','你可以的','没事的','我懂你','抱抱','辛苦了','明天再说吧','我先去洗澡了','等会儿聊','你先忙','我去吃饭了','回头见','有空再聊','嗯，好','行，就这样','我知道了','记下了','谢谢你','不客气','晚安啦','早点睡','梦里见'];
-var important=common.concat(['06:00别出门','第25页有秘密','护法神的颜色','藏羚羊记得前世','转经筒停了','中阴身','唵嘛呢叭咪吽','四个链接藏着','气象站023','航班YZ2306','旧书163页','可可西里','索南达杰','野牦牛队','沙图什','卓乃湖','香巴拉','黄金地图','没有四季的森林','活雕像','字母要按顺序拼','不要直接搜','最后只剩五个字']);
 function hash(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h}
+function pick(a,seed){return a[seed%a.length]}
+function npcLines(name,special){
+ var h=hash(name);
+ var greet=['你好呀','哈喽','在的','早呀','晚上好','好久不见','你来啦','刚看到消息'];
+ var food=['刚吃完','还没吃呢','想吃火锅','刚点了外卖','吃饱了','有点饿','刚喝了奶茶','想吃面条'];
+ var sleep=['有点困','昨晚没睡好','准备睡了','睡不着','刚醒','想午睡','晚安啦','梦里见'];
+ var mood=['今天还行','有点累','心情不错','别难过','慢慢来','没事的','加油','抱抱你'];
+ var daily=['刚下班','在外面','在家躺着','刚洗完澡','在刷帖子','准备出门','刚回来','在听歌','在打游戏','在看剧','在学习','发呆中'];
+ var tail=['你呢','你怎么样','最近忙吗','吃了吗','睡得好吗','周末干嘛','有空聊','别太累了','多喝水','注意休息','哈哈','真的','是啊','嗯嗯','好呀','行呀'];
+ var lines=[],i;
+ for(i=0;i<8;i++)lines.push(pick(greet,h+i*7)+'，'+pick(tail,h+i*13));
+ for(i=0;i<6;i++)lines.push(pick(food,h+i*11)+'，'+pick(tail,h+i*17+3));
+ for(i=0;i<6;i++)lines.push(pick(sleep,h+i*19+5)+'，'+pick(tail,h+i*23+1));
+ for(i=0;i<8;i++)lines.push(pick(mood,h+i*29+2)+'，'+pick(tail,h+i*31+7));
+ for(i=0;i<12;i++)lines.push('我'+pick(daily,h+i*37+4)+'，'+pick(tail,h+i*41+9));
+ for(i=0;i<5;i++)lines.push(pick(['拜拜','回头见','有空再聊','先忙啦','明天见'],h+i*43)+'，'+pick(tail,h+i*47));
+ for(i=0;i<5;i++)lines.push(pick(['哈哈哈','真的吗','我也觉得','确实','唉','好吧','知道了','记下了','谢谢你','不客气'],h+i*53+6)+'，'+pick(tail,h+i*59+8));
+ if(special){lines[45]='06:00别出门，'+pick(tail,h+3);lines[46]='字母要按顺序拼，'+pick(tail,h+5);lines[47]='最后只剩五个字，'+pick(tail,h+7);lines[48]='不要直接搜，'+pick(tail,h+11);lines[49]='转经筒停了，'+pick(tail,h+13)}
+ return lines;
+}
+window.__npcLines=npcLines;
 function replyFor(name,v,special,turn){
- var rules=[[/你好|您好|哈喽|hi|hello/i,['你好呀','哈喽哈喽','你好，怎么啦']],[/在吗|在不在/,['在的','在呀，刚看到','一直都在']],[/吃|饭|饿|火锅|外卖/,['吃了吗，我刚吃完','我也饿了，想吃火锅','别饿着，快去吃点']],[/睡|晚安|困|失眠/,['晚安，早点休息','我也困了','睡不着就聊会儿']],[/早|早上/,['早呀','早上好','起这么早']],[/累|辛苦|忙/,['辛苦了，歇会儿','别太累了','我今天也好累']],[/难过|伤心|哭|难受|不开心/,['怎么啦，跟我说说','别难过，我在','抱抱，会好起来的']],[/开心|高兴|哈哈/,['哈哈哈','开心就好','笑死我了']],[/游戏|王者|和平|明日|我的世界|gta/i,['我也玩，改天一起','最近没怎么上游戏','你段位多少了']],[/学习|考试|数学|历史|作业/,['学习好累','考试加油','我数学也不行']],[/天气|冷|热|下雨/,['今天天气不错','我这边有点冷','出门记得带伞']],[/谢谢/,['不客气','小事','别客气']],[/再见|拜拜|走了/,['拜拜','回头见','有空再聊']],[/谁|名字|叫什么/,['我就是贴吧里的人呀','名字在主页上呢','你猜']],[/喜欢|爱/,['哈哈，别闹','我也喜欢聊天','真的吗']],[/？|\?|吗|呢/,['嗯，我想想','应该是吧','你觉得呢','再看看吧']]];
- for(var i=0;i<rules.length;i++){if(rules[i][0].test(v)){var a=rules[i][1];return a[hash(name+v+turn)%a.length]}}
- var pool=special?important:common;
- return pool[hash(name+v+turn)%pool.length];
+ var lines=npcLines(name,special),range=null;
+ if(/你好|哈喽|hi|hello|在吗/i.test(v))range=[0,8];
+ else if(/吃|饭|饿|火锅|外卖/.test(v))range=[8,14];
+ else if(/睡|晚安|困|失眠/.test(v))range=[14,20];
+ else if(/累|难过|伤心|哭|难受|开心|高兴/.test(v))range=[20,28];
+ else if(/再见|拜拜|走了/.test(v))range=[40,45];
+ else if(/谢谢/.test(v))return '不客气，'+lines[49].split('，')[1];
+ if(range)return lines[range[0]+hash(name+v+turn)%(range[1]-range[0])];
+ return lines[hash(name+v+turn)%50];
 }
 document.addEventListener('click',function(e){
  var av=e.target.closest('.av,.hd b');if(!av)return;var post=av.closest('.post');if(!post)return;
