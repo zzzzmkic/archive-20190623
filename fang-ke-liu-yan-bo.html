@@ -365,7 +365,7 @@
     var text = document.getElementById("content").value.trim();
     if (!text) { note.textContent = "留言内容不能为空哦。"; return; }
     var norm = text.replace(/[\s，。！？、；：,.!?;:""''「」『』《》…—\-~～]/g, "");
-    if (norm === "我是sfz" || norm === "时间静止之处生命仍在呼唤" || norm === "时间静止的地方生命仍在呼唤") {
+    if (norm === "时间静止之处生命仍在呼唤" || norm === "时间静止的地方生命仍在呼唤") {
       if (!unlocked) {
         unlocked = true;
         var ending = document.getElementById("ending");
