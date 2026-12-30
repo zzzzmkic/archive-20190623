@@ -107,7 +107,7 @@
     table.exif td { padding: 4px 7px; word-break: break-all; }
   }
 </style>
-</head>
+<script>(function(){try{if(!localStorage.getItem('arg_er-tong-yi-zhen-gong-gao-cun-dang.html')){document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<p style="font-family:serif;padding:40px">该存档尚未调出。</p><p style="font-family:serif;padding:0 40px"><a href="er-tong-yi-zhen-gong-gao-cun-dang.html">返回上一份存档</a></p>';});}else{localStorage.setItem('arg_gao-yuan-tu-bu-lun-tan-cun-dang-tie.html','1')}}catch(e){}})();</script></head>
 <body>
 <div class="wrap">
 
@@ -167,7 +167,7 @@
         <p>上周走羌塘南线，回来整理照片，有一张怎么都对不上位置，发上来请大神鉴定一下。</p>
         <p>照片左下角有一根界桩，上面写的编号是 <b>K-163</b>。我查了地图和以前的轨迹，这条线上界桩只到 K-98，根本没有163这个号。问了同队的，也都说没见过这根桩子。</p>
         <button type="button" class="attach" id="attach-btn" aria-describedby="attach-note">
-          <span class="a-in">［ 图片附件 ］<br><span style="font-size:12.5px">点击查看</span></span>
+          <a href="photo-20190623.html" style="color:#000"><span class="a-in">［ 图片附件 ］<br><span style="font-size:12.5px">点击查看</span></span></a>
           <span class="a-file">DSC_0417.jpg (2.31 MB, 下载次数: 517)</span>
         </button>
         <div id="attach-note" aria-live="polite"></div>
@@ -459,7 +459,7 @@
   var attachBtn = document.getElementById('attach-btn');
   var attachNote = document.getElementById('attach-note');
   attachBtn.addEventListener('click', function () {
-    attachNote.textContent = '附件 DSC_0417.jpg 未能保留：服务器迁移时原图丢失，仅存帖内文字与EXIF记录。';
+    attachNote.textContent = '';
   });
 
   // Only-OP filter.
@@ -513,5 +513,5 @@
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') search(); });
 })();
 </script>
-<p style="font-size:12px"><a href="jiu-you-xiang-shou-jian-xiang.html">存档副本：旧邮箱</a></p></body>
+<p style="font-size:12px"><a href="photo-20190623.html">存档副本：照片原图</a></p></body>
 </html>
